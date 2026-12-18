@@ -1,0 +1,143 @@
+# Cascadeur Bridge Workspace 2.1.1
+
+A local GPL-3.0 fork of [Aron Nemeth's Cascadeur Bridge](https://github.com/arcsikex/cascadeur_bridge).
+
+Use the real Cascadeur interface in a dedicated Blender workspace. Its viewport,
+rigging/animation tools, menus and timeline remain native Cascadeur controls.
+Compact Blender header buttons provide animation exchange and a return to the
+camera. The N sidebar stays closed by default to give Cascadeur more space.
+
+## Install
+
+1. In Blender 4.0 or newer, disable the older Cascadeur Bridge add-on if enabled.
+2. Open **Edit > Preferences > Add-ons**, choose **Install...** (Blender 4.0/4.1)
+   or **Install from Disk** in its menu (newer versions), and select
+   `cascadeur_bridge-workspace-2.1.1.zip`. Enable **Cascadeur Bridge for Blender**.
+3. In its preferences, set the Cascadeur executable. The standard Windows path
+   `C:\Program Files\Cascadeur\cascadeur.exe` is detected automatically.
+4. Click **Install Requirements** to install this version's exchange commands.
+   In Cascadeur, choose **Commands > Reload scripts**, or restart Cascadeur.
+5. Click **+** beside Blender's workspace tabs, then click **Cascadeur** at the
+   bottom of the regular menu. This immediately creates/reopens the workspace
+   and starts or attaches Cascadeur. **N > CSC Bridge > Open Cascadeur Workspace**
+   provides the same action.
+
+The regular Blender workspace categories remain available. No Cascadeur submenu
+or application template is installed. Upgrading removes the unchanged template
+owned by version 2.0.2; user-customized copies are preserved. Disabling the add-on
+restores Blender's original workspace + action.
+
+Window docking and the optional sync modes require Windows.
+Compatibility checks cover one patch release per minor series: registration,
+workspace creation/reuse, the direct + menu, real animated FBX export/import,
+legacy/slotted action assignment, FPS conversion and cleanup. Live docking and
+Cascadeur command exchange have separate recorded coverage in the project
+validation report. Future Blender releases require renewed checks.
+The existing FBX bridge remains available on other systems; live docking does not.
+
+If the commands folder is protected, use the permissions appropriate to your
+installation, or configure Cascadeur's supported custom `ScriptsDir` and point
+the add-on's **Cascadeur commands folder** at that installation's `python/commands`
+folder. Merely choosing an arbitrary directory does not make Cascadeur load it.
+Commands are installed in a dedicated `cascadeur_bridge` subfolder. Existing
+`externals` commands from older bridge versions are left alone.
+
+## Animate and review
+
+- Click inside Cascadeur to use its normal mouse controls, shortcuts and tools.
+- **+ > Cascadeur** adds a dedicated tab at the right end of the workspace row.
+  Your Main or Layout tab keeps its own viewport. Opening Cascadeur again reuses
+  its tab and attached session. The first open moves an older bridge tab to the end.
+- Click another app to keep working beside Cascadeur. The dock stays visible wherever
+  Blender or Bforartists is visible. Other windows can cover it normally.
+- Switch to another workspace or minimize the host to hide the dock. Return to
+  the **Cascadeur** tab to bring it back.
+- Use the header's **Send**, **Pull**, **Pull & Camera**, and **Camera** buttons
+  without opening the N sidebar. They appear before Blender's usual controls.
+- **Settings** toggles the N sidebar for transfer options, scene import, and batch
+  import. Closing it gives that space back to Cascadeur. The Blender toolbar and
+  tool settings strip also start hidden in this workspace.
+- If Cascadeur has focus, click **Settings** in Blender's header to toggle the
+  sidebar; pressing N inside Cascadeur belongs to Cascadeur's own shortcuts.
+- **Pull Action & View Camera** applies animation to the selected Blender armature
+  and returns to the previous workspace in camera view.
+- **Back to Blender Camera** returns without transferring. In Blender, the same
+  action is available with **Ctrl+Shift+F10**. Cascadeur keeps its own shortcuts
+  while its interface has focus; this is not a system-wide hotkey.
+- **Detach** restores Cascadeur's ordinary desktop window and leaves its scene open.
+
+For a matching-rig workflow, send the Blender character/armature to Cascadeur,
+animate it there, select that same Blender armature, and import its action.
+An unrelated skeleton requires retargeting. The add-on rejects an ambiguous or
+missing matching rig rather than assigning animation to an arbitrary armature.
+Previous takes and all successfully imported batch takes remain saved actions.
+
+Imports keep Blender's camera scene FPS and convert incoming key times to preserve
+seconds. The default additional animation offset is zero. Different frame rates
+can produce fractional key times; the original animation is not overwritten.
+
+## Animation sync
+
+Run **Install Requirements** after upgrading, then **Commands > Reload scripts**
+in Cascadeur. Select the matching Blender armature in Object Mode. Attach the
+Cascadeur window and choose **Settings > Cascadeur Workspace > Sync**. The choice
+lasts for the current attachment. Use **N > CSC Bridge** in other 3D views.
+
+| Mode | What happens |
+| --- | --- |
+| Manual (default) | Use Send and Pull for individual FBX transfers. |
+| Auto Sync | Leaving the Cascadeur workspace requests one action from the current Cascadeur scene. The previous action stays saved. Pull & Camera skips the duplicate request. |
+| Live Sync (Preview) | Cascadeur streams joint positions and rotations to Blender. Choose which playhead leads. Use Pull to store the take or Manual to discard the temporary pose. |
+
+Auto Sync pulls even if nothing changed. It needs the same selected rig and
+Blender scene throughout the transfer. A busy transfer or changed target can
+stop sync. Check the sidebar for a reason before re-enabling it.
+
+Live Sync is experimental. Use a scratch scene, matching frame rates, the default
+FBX axes and an unconstrained deform rig with unique matching joint names. Set
+**Frame offset** to the Blender frame corresponding to Cascadeur frame zero.
+Scrub within the animation range. The preview requests up to ten samples per
+second while Cascadeur processes idle events. It can pause during interaction.
+It does not stream scale, retarget animation or edit Cascadeur poses. Send
+remains explicit. Stop the preview before editing the rig or rendering. Saving,
+starting a transfer, detaching or changing targets ends the preview. Save the
+Cascadeur project independently.
+
+The Blender preview and action transfer were tested with a simulated peer.
+The installed Cascadeur 2026.2.2 event manager was exercised separately. Pose
+alignment and idle timing in a live Cascadeur scene still need verification.
+
+## How the workspace works
+
+Cascadeur remains a separate running application. On Windows, the add-on removes
+its outer window frame and positions its live interface over the workspace's
+main viewport. Blender's tabs, header, sidebar and other editors remain accessible.
+Window placement follows layout changes and monitor scaling. The dock sits just
+above its host window. Floating Cascadeur tools and dialogs can still open separately.
+
+The applications share the desktop through window docking. Scene contents and
+camera settings remain independent. Cascadeur must run locally in the same desktop
+session. Save animation edits in Cascadeur separately from the Blender `.blend`.
+
+While attached, a small local recovery process runs using Blender's bundled Python.
+It restores Cascadeur's frame and window placement if Blender exits unexpectedly,
+then stops. It does not use the network, close Cascadeur, or run when detached.
+The original archive and the pre-workspace source backup remain in this project.
+
+## Troubleshooting
+
+- **No window found:** open Cascadeur, confirm its executable path, then use
+  **Attach Window**. With several Cascadeur windows, select the intended main window.
+- **Transfer does not start:** install this version's commands and reload scripts
+  in Cascadeur. A custom commands path must match Cascadeur's actual `ScriptsDir`.
+- **Transfer stalls:** use **Cancel Transfer**. The Blender-side exchange has a
+  configurable timeout and never waits synchronously for socket input.
+- **Rig does not match:** send the same source rig to Cascadeur first or retarget
+  the animation before import.
+- **Another window/dialog is in front:** finish that dialog or return to Blender.
+  Use **Detach** for a completely ordinary Cascadeur desktop window.
+- **Very small workspace:** enlarge the main viewport or collapse other editors.
+  Cascadeur's own minimum interface size still applies.
+
+See the project's `docs/VALIDATION.md` for the measured coverage and limitations.
+The original project's documentation is preserved in `UPSTREAM_README.md`.

@@ -1,0 +1,2 @@
+# Preserve exact source bytes so release manifests remain reproducible.
+* -text

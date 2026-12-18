@@ -1,8 +1,8 @@
 # Blender Cascadeur Porter
 
-**User manual · Version 2.1.2 · Windows**
+**User manual · Version 2.1.3 · Windows**
 
-[Installer ZIP](../dist/cascadeur_bridge-workspace-2.1.2.zip) · [Print edition](Blender-Cascadeur-Porter-Manual.pdf) · [Project home](../README.md)
+[Installer ZIP](../dist/cascadeur_bridge-workspace-2.1.3.zip) · [Print edition](Blender-Cascadeur-Porter-Manual.pdf) · [Project home](../README.md)
 
 [Installation](#install-the-bridge) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Troubleshooting](#resolve-common-problems)
 
@@ -14,15 +14,19 @@ The project is called **Blender Cascadeur Porter**. Look for **Cascadeur Bridge 
 
 Use Windows for docking and sync. Install Cascadeur and Blender or Bforartists on the same PC. Run both as the same Windows user. Check that your Cascadeur license permits FBX export before relying on a round trip.
 
-The workspace and transfer tests covered Blender **4.0 through 4.5**, **5.0 through 5.3** and **Bforartists 5.2.0**. Live preview is experimental. Use a copy of your project for the first test.
+The workspace and transfer tests covered Blender **4.0 through 4.5**, **5.0 through 5.3** and **Bforartists 5.2.0**. Live Sync is experimental. Use a copy of your project for the first test.
 
 ### Set up both applications
 
-1. Download **cascadeur_bridge-workspace-2.1.2.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
+1. Download **cascadeur_bridge-workspace-2.1.3.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
 2. In Blender, open **Edit > Preferences > Add-ons**. Disable any older Cascadeur Bridge. Choose **Install** in Blender 4.0 or 4.1, or **Install from Disk** in the menu on newer versions. Select the ZIP and enable the add-on.
 3. Expand the add-on preferences. Check **Cascadeur executable**. The default Windows location is `C:\Program Files\Cascadeur\cascadeur.exe`. Browse to the file if you use another installation.
 4. Click **Install Requirements**. In Cascadeur choose **Commands > Reload scripts** or restart Cascadeur. Repeat this step after upgrading the bridge or changing Cascadeur installations.
 5. Click **+** beside the workspace tabs and choose **Cascadeur**. If several windows are open, use **Attach Window** to select the intended scene window.
+
+### Choose where to edit
+
+In the Cascadeur tab header, choose **Docked** to edit inside Blender or **Desktop + Preview** for a resizable desktop editor. The right pane shows a live, read-only view of the same scene. Both modes keep Send, Pull and sync connected.
 
 > **Ready to work** — Look for the Cascadeur tab at the right end of the tab row and the Send and Pull controls in its header. Save your Blender and Cascadeur projects separately.
 
@@ -58,11 +62,11 @@ The tab contains Cascadeur on the right (70%). The left side splits evenly betwe
 - **Pull** imports an action onto the active matching armature. **Pull & Camera** also returns you to the previous workspace for camera review.
 - **Camera** returns without an explicit pull. In Auto Sync, leaving the tab can still trigger a transfer. Choose Manual first if you want to leave without importing.
 - **Settings** opens the sidebar. When Blender has focus, **N** toggles it and **Ctrl+Shift+F10** returns to the camera. When Cascadeur has focus, its own shortcuts apply.
-- **Detach** restores Cascadeur as a normal desktop window without closing the scene. Use **Attach** to dock it again.
+- **Detach** leaves Cascadeur open on the desktop. **Attach** reconnects in the selected mode.
 
 ### Manage windows and takes
 
-Open **+ > Cascadeur** once to update an older bridge tab. The Blender timeline and asset shelf stay in Main or Layout. Cascadeur keeps its own timeline. Switching apps keeps the dock visible. Switching tabs or minimizing the host hides it.
+In **CSC Bridge**, choose **Show Desktop Editor** to free a window stuck at pane size. Move it to another monitor or resize it. Switching tabs hides the dock or preview and leaves the desktop editor alone. Restore a minimized editor if the preview pauses.
 
 Use **Import Scene** to bring in scene objects. **Import All Actions** processes the open Cascadeur scenes as takes for the selected rig. **Import All Scenes** brings in their objects. Save a copy before running a batch.
 
@@ -70,7 +74,7 @@ Use **Import Scene** to bring in scene objects. **Import All Actions** processes
 
 ## Choose a sync mode
 
-Attach Cascadeur, select the receiving armature in Object Mode and open **Settings > Cascadeur Workspace > Sync**. Start with Manual. Sync mode applies to the current attachment.
+Window preview shows Cascadeur itself. To update the Blender rig, select its armature in Object Mode and open **Settings > Cascadeur Workspace > Sync**. Start with Manual.
 
 ### Manual
 

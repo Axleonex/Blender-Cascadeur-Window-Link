@@ -39,8 +39,9 @@ class CBB_OT_open_workspace(bpy.types.Operator):
             # A session hidden behind Main is absent from the visible-window
             # search. Returning to its tab must not start a second application.
             session = runtime.SESSION
-            if (session and session.window_pointer == context.window.as_pointer()
-                    and session.native.valid(session.snapshot)):
+            if session and session.native.valid(session.snapshot):
+                if session.window_pointer != context.window.as_pointer():
+                    self.report({"INFO"}, "Cascadeur is attached to another Blender window. Detach there first.")
                 return {"FINISHED"}
             if sys.platform != "win32":
                 self.report({"INFO"}, "Workspace created. Live window docking requires Windows.")
@@ -100,7 +101,7 @@ class CBB_OT_open_workspace(bpy.types.Operator):
 
 
 class CBB_OT_attach_workspace(bpy.types.Operator):
-    """Place Cascadeur's real interface inside the current workspace area"""
+    """Connect the selected Cascadeur window using the current display mode"""
     bl_idname = "cbb.attach_workspace"
     bl_label = "Attach Window"
     window_handle: bpy.props.EnumProperty(name="Cascadeur window", items=window_items)
@@ -119,7 +120,7 @@ class CBB_OT_attach_workspace(bpy.types.Operator):
         try:
             handle = self.window_handle
             runtime.attach(context, int(handle) if handle and handle != "NONE" else None)
-            self.report({"INFO"}, "Attached. Click inside Cascadeur to use its controls.")
+            self.report({"INFO"}, runtime.LAST_STATUS)
             return {"FINISHED"}
         except Exception as exc:
             self.report({"ERROR"}, str(exc))

@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Cascadeur Bridge for Blender",
     "author": "Aron Nemeth; LapArt workspace integration",
-    "version": (2, 1, 2),
+    "version": (2, 1, 3),
     # FBX operator availability is checked through registered RNA at runtime.
     "blender": (4, 0, 0),
     "location": "View3D > Panels > CSC Bridge",
@@ -21,6 +21,7 @@ else:
     importlib.reload(ui)
 
 import bpy
+import sys
 
 from .utils import config_handling
 from .utils.csc_handling import get_default_csc_exe_path
@@ -47,6 +48,16 @@ def update_all_tab_names(self, context) -> None:
 
 class CBB_preferences(bpy.types.AddonPreferences):
     bl_idname = __name__
+
+    window_mode: bpy.props.EnumProperty(
+        name="Cascadeur window",
+        items=[
+            ("DOCKED", "Docked", "Edit in Blender. Cascadeur follows the workspace size"),
+            ("DESKTOP", "Desktop + Preview",
+             "Edit in a resizable Cascadeur window and see the same scene live in Blender (read-only)"),
+        ],
+        default="DOCKED",
+    )
 
     csc_exe_path: bpy.props.StringProperty(
         name="Cascadeur executable",
@@ -81,6 +92,8 @@ class CBB_preferences(bpy.types.AddonPreferences):
         row.prop(self, "csc_exe_path")
         col.prop(self, "csc_commands_path")
         col.prop(self, "transfer_timeout")
+        if sys.platform == "win32":
+            col.prop(self, "window_mode")
         row = col.row()
         row.operator(
             "cbb.install_required_files",

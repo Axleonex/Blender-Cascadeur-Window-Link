@@ -33,6 +33,7 @@ class NativeWindows:
         self.k = ctypes.WinDLL("kernel32", use_last_error=True)
         signatures = {
             "GetForegroundWindow": ([], W.HWND),
+            "SetForegroundWindow": ([W.HWND], W.BOOL),
             "IsWindow": ([W.HWND], W.BOOL),
             "IsWindowVisible": ([W.HWND], W.BOOL),
             "IsIconic": ([W.HWND], W.BOOL),
@@ -124,6 +125,10 @@ class NativeWindows:
             title = self.text(hwnd)
             if "cascadeur" not in title.lower():
                 continue
+            # Cascadeur's splash uses the same title and process as the editor.
+            # Wait for its resizable main window before taking a restore snapshot.
+            if not self.get_long(hwnd, -16) & 0x00040000:  # WS_THICKFRAME
+                continue
             identity = self.process_identity(self.pid(hwnd))
             if identity and identity["path"] == expected:
                 result.append((hwnd, title))
@@ -167,12 +172,17 @@ class NativeWindows:
         hwnd = snapshot["hwnd"]
         self.u.ShowWindowAsync(hwnd, 9)
         frame = 0x00C00000 | 0x00040000 | 0x00020000 | 0x00010000 | 0x00080000
-        self._style(hwnd, -16, snapshot["style"] & ~frame)
+        self._style(hwnd, -16, snapshot["style"] & ~(frame | 0x21000000))
         # Clear existing topmost state, without making it an owned or child window.
         self.check(self.u.SetWindowPos(hwnd, W.HWND(-2), 0, 0, 0, 0, 0x4033))
 
     def hide(self, hwnd):
         self.u.ShowWindowAsync(hwnd, 0)
+
+    def show_editor(self, hwnd):
+        # Only on explicit request. SW_SHOW preserves an existing maximized view.
+        self.u.ShowWindowAsync(hwnd, 9 if self.u.IsIconic(hwnd) else 5)
+        self.u.SetForegroundWindow(hwnd)
 
     def place(self, hwnd, rect, host, moved=True):
         """Keep Cascadeur just above its host, below any application covering it."""
@@ -206,7 +216,9 @@ class NativeWindows:
         if not self.valid(snapshot):
             return False
         hwnd = snapshot["hwnd"]
-        self._style(hwnd, -16, snapshot["style"])
+        # Let SetWindowPlacement restore maximize/minimize state after the
+        # normal frame is back. Copying those flags can strand a viewport-sized window.
+        self._style(hwnd, -16, snapshot["style"] & ~0x21000000)
         self._style(hwnd, -20, snapshot["exstyle"])
         self.check(self.u.SetWindowPos(hwnd, W.HWND(-1 if snapshot["exstyle"] & 8 else -2),
                                        0, 0, 0, 0, 0x4033))

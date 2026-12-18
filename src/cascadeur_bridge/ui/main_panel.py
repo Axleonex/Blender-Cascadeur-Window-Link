@@ -27,6 +27,8 @@ class CBB_PT_parent_panel(PanelBasics, bpy.types.Panel):
         from ..workspace import runtime
         box = layout.box()
         box.label(text="Cascadeur Workspace", icon="WORKSPACE")
+        if sys.platform == "win32":
+            box.prop(runtime.preferences(), "window_mode", expand=True)
         box.operator("cbb.open_workspace", text="Open Cascadeur Workspace", icon="WORKSPACE")
         row = box.row(align=True)
         row.enabled = sys.platform == "win32"
@@ -53,7 +55,7 @@ class CBB_PT_parent_panel(PanelBasics, bpy.types.Panel):
 
         row.operator(
             "cbb.start_cascadeur",
-            text="Start Cascadeur",
+            text="Show Desktop Editor" if runtime.SESSION else "Start Cascadeur",
             icon="MESH_UVSPHERE",
         )
         row.scale_y = 1.5

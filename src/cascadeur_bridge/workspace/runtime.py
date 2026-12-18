@@ -13,6 +13,7 @@ from bpy.app.handlers import persistent
 
 from .geometry import viewport_rectangle
 from .window_dock import NativeWindows
+from .preview import DesktopPreview
 from . import sync, layout as review_layout
 
 WORKSPACE_KEY = "cascadeur_bridge_workspace"
@@ -120,7 +121,7 @@ def return_to_camera(context):
     if target:
         window.workspace = target
     if SESSION:
-        SESSION.native.hide(SESSION.snapshot["hwnd"])
+        SESSION.hide()
     screen = list(target.screens)[0] if target and target.screens else window.screen
     areas = [a for a in screen.areas if a.type == "VIEW_3D"]
     area = max(areas, key=lambda a: a.width * a.height, default=None)
@@ -162,6 +163,25 @@ class DockSession:
         self.state_path = None
         self.guard = None
         self.docked = False
+        self.preview = None
+        self.mode = None
+        self.focus_requested = False
+        self.set_mode(preferences().window_mode)
+
+    def set_mode(self, mode):
+        global LAST_STATUS
+        if mode == self.mode:
+            return
+        self.close()
+        hwnd = self.snapshot["hwnd"]
+        if mode == "DESKTOP":
+            self.preview = DesktopPreview(self.native, self.host, hwnd)
+            self.mode = mode
+            LAST_STATUS = "Live preview. Edit in the desktop window. Restore it if the preview pauses."
+            return
+        # Capture the latest desktop placement on every dock, including any
+        # changes the artist made while using the live preview.
+        self.snapshot = self.native.snapshot(hwnd)
         self.last_rect = None
         self.started = time.monotonic()
         try:
@@ -173,6 +193,8 @@ class DockSession:
                 [interpreter, str(Path(__file__).with_name("window_guard.py")), str(self.state_path)],
                 creationflags=subprocess.CREATE_NO_WINDOW,
             )
+            self.mode = mode
+            LAST_STATUS = "Docked. Edit here or choose Desktop + Preview to resize Cascadeur freely."
         except Exception:
             self.close()
             raise
@@ -180,15 +202,20 @@ class DockSession:
     def tick(self):
         if not self.native.valid(self.snapshot):
             raise RuntimeError("Cascadeur closed. Reopen it and attach again.")
-        if self.guard.poll() is not None:
+        self.set_mode(preferences().window_mode)
+        if self.focus_requested:
+            self.focus_requested = False
+            if self.preview:
+                self.native.show_editor(self.snapshot["hwnd"])
+        if self.guard and self.guard.poll() is not None:
             raise RuntimeError("Window recovery monitor stopped. Cascadeur has been restored.")
-        if not self.docked:
+        if self.guard and not self.docked:
             if not self.state_path.with_suffix(".ready").exists():
                 if time.monotonic() - self.started > 10:
                     raise RuntimeError("The window recovery monitor did not become ready.")
                 return
-            self.native.dock(self.snapshot)
             self.docked = True
+            self.native.dock(self.snapshot)
         window = next((w for w in bpy.context.window_manager.windows
                        if w.as_pointer() == self.window_pointer), None)
         if window is None or not self.native.u.IsWindow(self.host):
@@ -199,15 +226,15 @@ class DockSession:
         if (not is_workspace(window.workspace) or self.native.u.IsIconic(self.host)
                 or not self.native.u.IsWindowVisible(self.host) or window.screen.is_temporary
                 or review_layout.building(window)):
-            self.native.hide(hwnd)
+            self.hide()
             return
         area = host_area(window)
         if area is None:
-            self.native.hide(hwnd)
+            self.hide()
             return
         content = next((r for r in area.regions if r.type == "WINDOW"), None)
         if content is None:
-            self.native.hide(hwnd)
+            self.hide()
             return
         space = area.spaces.active
         hidden_regions = set()
@@ -225,17 +252,34 @@ class DockSession:
             (content.x, content.y, content.width, content.height), occluders,
             (window.width, window.height), self.native.client_rect(self.host))
         if rect is None:
-            self.native.hide(hwnd)
+            self.hide()
+            return
+        if self.preview:
+            self.preview.show(rect)
             return
         self.native.place(hwnd, rect, self.host, moved=rect != self.last_rect)
         self.last_rect = rect
 
+    def hide(self):
+        if self.preview:
+            self.preview.hide()
+        elif self.docked:
+            self.native.hide(self.snapshot["hwnd"])
+
     def close(self):
+        if self.preview:
+            self.preview.close()
+            self.preview = None
         # If restore fails, retain the recovery file so the guard can try again
         # when Blender exits. Never discard the only restoration record first.
-        self.native.restore(self.snapshot)
+        if self.docked:
+            self.native.restore(self.snapshot)
+            self.docked = False
         if self.state_path:
             self.state_path.unlink(missing_ok=True)
+            self.state_path = None
+        self.guard = None
+        self.mode = None
 
 
 def detach():
@@ -272,7 +316,6 @@ def attach(context, hwnd=None):
     if hwnd not in {h for h, _ in candidates}:
         raise RuntimeError("The selected window no longer belongs to the configured Cascadeur executable.")
     SESSION = DockSession(context, hwnd)
-    LAST_STATUS = "Cascadeur is docked. Click its viewport to use its tools."
     if not bpy.app.timers.is_registered(update):
         bpy.app.timers.register(update, first_interval=0.05)
 
@@ -327,6 +370,8 @@ def draw_header(self, context):
         row.operator("cbb.cancel_transfer", text="Cancel", icon="CANCEL")
     row.operator("cbb.return_camera", text="Camera", icon="CAMERA_DATA")
     row.prop(context.space_data, "show_region_ui", text="Settings", icon="PREFERENCES", toggle=True)
+    if sys.platform == "win32":
+        row.prop(preferences(), "window_mode", expand=True)
     if SESSION and context.window_manager.cbb_sync_mode != "MANUAL":
         row.prop(context.window_manager, "cbb_sync_mode", text="")
     if SESSION:

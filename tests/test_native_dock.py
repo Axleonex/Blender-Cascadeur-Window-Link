@@ -36,6 +36,26 @@ class NativeTests(unittest.TestCase):
         spec.loader.exec_module(module)
         self.native = module.NativeWindows()
 
+    def test_preview_preserves_aspect_ratio(self):
+        folder = Path(__file__).resolve().parents[1] / "src/cascadeur_bridge"
+        sys.path.insert(0, str(folder))
+        try:
+            from workspace.preview import fit
+            self.assertEqual(fit(900, 600, 1600, 800), (0, 75, 900, 525))
+            self.assertEqual(fit(900, 600, 500, 500), (150, 0, 750, 600))
+            self.assertEqual(fit(900, 600, 300, 200), (0, 0, 900, 600))
+        finally:
+            sys.path.pop(0)
+
+    def test_splash_is_never_attached(self):
+        native = self.native
+        native.windows = lambda: [101, 102]
+        native.text = lambda hwnd: "Cascadeur"
+        native.get_long = lambda hwnd, index: 0x96000000 if hwnd == 101 else 0x97cf0000
+        native.pid = lambda hwnd: 103
+        native.process_identity = lambda pid: {"path": str(Path("cascadeur.exe").resolve()).lower()}
+        self.assertEqual(native.cascadeur_windows("cascadeur.exe"), [(102, "Cascadeur")])
+
     def test_foreground_app_stays_above_dock_and_host(self):
         native = self.native
         u = native.u

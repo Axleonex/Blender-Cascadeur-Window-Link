@@ -56,6 +56,103 @@ def layout():
             for a in screen.areas]
 
 
+def window_modes(tab):
+    """Exercise Windows DWM and the recovery monitor with our own editor window."""
+    import ctypes as ct
+    from ctypes import wintypes as W
+    from cascadeur_bridge.workspace.window_dock import RECT
+    from cascadeur_bridge import addon_info
+    native = runtime.NativeWindows()
+    u = native.u
+    u.CreateWindowExW.argtypes = [W.DWORD, W.LPCWSTR, W.LPCWSTR, W.DWORD,
+        ct.c_int, ct.c_int, ct.c_int, ct.c_int, W.HWND, W.HMENU, W.HINSTANCE, W.LPVOID]
+    u.CreateWindowExW.restype = W.HWND
+    u.DestroyWindow.argtypes = [W.HWND]
+    hwnd = native.check(u.CreateWindowExW(0x08000080, "STATIC", "Test editor",
+        0x80CF0006, 32, 48, 580, 350, None, None, None, None))
+    u.ShowWindow(hwnd, 4)
+    prefs = runtime.preferences()
+    def bounds():
+        r = RECT()
+        native.check(u.GetWindowRect(hwnd, ct.byref(r)))
+        return r.left, r.top, r.right-r.left, r.bottom-r.top
+
+    def dock():
+        prefs.window_mode = "DOCKED"
+        for _ in range(120):
+            session.tick()
+            yield 0.1
+            if session.docked:
+                break
+        assert session.docked and not session.preview and session.state_path.is_file()
+        assert not native.get_long(hwnd, -16) & 0x40000
+        assert bounds() == session.last_rect, (bounds(), session.last_rect)
+
+    try:
+        initial = bounds()
+        prefs.window_mode = "DESKTOP"
+        with bpy.context.temp_override(window=window):
+            session = runtime.SESSION = runtime.DockSession(bpy.context, hwnd)
+        sync = session.sync
+        session.tick()
+        yield 0.3
+        assert session.preview.thumbnail.value and u.IsWindowVisible(session.preview.hwnd)
+        assert bounds() == initial and not session.guard
+        preview = session.preview.hwnd
+        yield from dock()
+        assert not u.IsWindow(preview)
+        record = session.state_path
+        addon_info.operation_completed = False
+        with bpy.context.temp_override(window=window):
+            assert bpy.ops.cbb.start_cascadeur() == {"FINISHED"}
+        assert not addon_info.operation_completed
+        addon_info.operation_completed = True
+        session.tick()
+        yield 0.3
+        assert session.sync is sync and session.preview and not record.exists()
+        assert bounds() == initial and native.get_long(hwnd, -16) & 0x40000, bounds()
+        native.check(u.SetWindowPos(hwnd, None, 70, 90, 495, 425, 0x14))
+        changed = bounds()
+        session.tick()
+        yield 0.3
+        assert changed != initial and bounds() == changed
+        assert session.preview.last_size[2:] == native.client_rect(hwnd)[2:]
+        with bpy.context.temp_override(window=window):
+            runtime.return_to_camera(bpy.context)
+        yield 0.4
+        session.tick()
+        assert window.workspace == original and not u.IsWindowVisible(session.preview.hwnd)
+        assert u.IsWindowVisible(hwnd) and bounds() == changed
+        window.workspace = tab
+        yield 0.4
+        session.tick()
+        assert u.IsWindowVisible(session.preview.hwnd)
+        yield from dock()
+        prefs.window_mode = "DESKTOP"
+        session.tick()
+        yield 0.3
+        assert bounds() == changed and session.sync is sync
+        u.ShowWindow(hwnd, 3)
+        maximized = bounds()
+        assert maximized != changed
+        yield from dock()
+        prefs.window_mode = "DESKTOP"
+        session.tick()
+        yield 0.3
+        assert bounds() == maximized, (bounds(), maximized)
+        u.ShowWindow(hwnd, 9)
+        assert bounds() == changed, (bounds(), changed)
+        native.check(u.SetWindowPos(hwnd, None, 32, 50, 510, 370, 0x14))
+        latest, preview = bounds(), session.preview.hwnd
+        runtime.detach()
+        assert not u.IsWindow(preview) and u.IsWindowVisible(hwnd) and bounds() == latest
+        print("CBB_MODES_PASS", initial, changed, latest, flush=True)
+    finally:
+        if runtime.SESSION:
+            runtime.detach()
+        u.DestroyWindow(hwnd)
+
+
 def checks():
     initial = layout()
     if "--existing-layout" in sys.argv:
@@ -118,6 +215,7 @@ def checks():
     # external application or existing user window is touched by this test.
     session = runtime.DockSession.__new__(runtime.DockSession)
     session.native = Mock()
+    session.mode, session.preview, session.focus_requested = "DOCKED", None, False
     session.host = 101
     session.snapshot = {"hwnd": 102, "identity": {"pid": 103}}
     session.window_pointer = window.as_pointer()
@@ -159,6 +257,8 @@ def checks():
     assert window.workspace == tab and len(bpy.data.workspaces) == count + 1
     assert len(window.screen.areas) == 3 and runtime.host_area(window) == host
     assert abs(lower.spaces.active.region_3d.view_distance - 7.25) < 0.001
+    if "--window-modes" in sys.argv:
+        yield from window_modes(tab)
     print("CBB_TAB_PASS", original.name, tab.name, scene.name, flush=True)
 
 

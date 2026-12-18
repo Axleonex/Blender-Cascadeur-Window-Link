@@ -1,5 +1,6 @@
 import bpy
 import os
+import sys
 import configparser
 
 from ..utils import file_handling
@@ -8,18 +9,33 @@ from .. import addon_info
 
 
 class CBB_OT_start_cascadeur(bpy.types.Operator):
-    """Start Cascadeur"""
+    """Show Cascadeur on the desktop. An attached session switches to a live preview"""
 
     bl_idname = "cbb.start_cascadeur"
     bl_label = "Start Cascadeur"
 
     @classmethod
     def poll(cls, context):
-        return CascadeurHandler().is_csc_exe_path_valid
+        from ..workspace import runtime
+        return runtime.SESSION is not None or CascadeurHandler().is_csc_exe_path_valid
 
     def execute(self, context):
-        CascadeurHandler().start_cascadeur()
-        addon_info.operation_completed = True
+        from ..workspace import runtime
+        if runtime.SESSION:
+            runtime.preferences().window_mode = "DESKTOP"
+            runtime.SESSION.focus_requested = True
+            return {"FINISHED"}
+        handler = CascadeurHandler()
+        if sys.platform == "win32":
+            native = runtime.NativeWindows()
+            windows = native.cascadeur_windows(handler.csc_exe_path_addon_preference)
+            if len(windows) == 1:
+                native.show_editor(windows[0][0])
+                return {"FINISHED"}
+            if windows:
+                self.report({"WARNING"}, "Use Attach Window to select a Cascadeur session.")
+                return {"CANCELLED"}
+        handler.start_cascadeur()
         return {"FINISHED"}
 
 

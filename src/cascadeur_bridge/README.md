@@ -1,4 +1,4 @@
-# Cascadeur Bridge Workspace 2.1.2
+# Cascadeur Bridge Workspace 2.1.3
 
 A local GPL-3.0 fork of [Aron Nemeth's Cascadeur Bridge](https://github.com/arcsikex/cascadeur_bridge).
 
@@ -12,7 +12,7 @@ camera. The N sidebar stays closed by default to give Cascadeur more space.
 1. In Blender 4.0 or newer, disable the older Cascadeur Bridge add-on if enabled.
 2. Open **Edit > Preferences > Add-ons**, choose **Install...** (Blender 4.0/4.1)
    or **Install from Disk** in its menu (newer versions), and select
-   `cascadeur_bridge-workspace-2.1.2.zip`. Enable **Cascadeur Bridge for Blender**.
+   `cascadeur_bridge-workspace-2.1.3.zip`. Enable **Cascadeur Bridge for Blender**.
 3. In its preferences, set the Cascadeur executable. The standard Windows path
    `C:\Program Files\Cascadeur\cascadeur.exe` is detected automatically.
 4. Click **Install Requirements** to install this version's exchange commands.
@@ -42,6 +42,25 @@ folder. Merely choosing an arbitrary directory does not make Cascadeur load it.
 Commands are installed in a dedicated `cascadeur_bridge` subfolder. Existing
 `externals` commands from older bridge versions are left alone.
 
+## Choose where to edit
+
+Use the Cascadeur tab header or **N > CSC Bridge** to change modes on Windows.
+The add-on preferences also let you choose a mode before opening the tab.
+
+- **Docked** (default) puts the editable window in Blender. It follows the pane
+  size even if you use the Windows taskbar to open Cascadeur again.
+- **Desktop + Preview** restores the resizable editor. Move it to another monitor
+  or resize it alongside Blender. The right pane shows a live, read-only view of
+  the same Cascadeur window. Edit in the desktop window. Switching tabs hides only
+  the preview. Minimized windows may stop updating until restored.
+- **Show Desktop Editor** switches an attached session to Desktop + Preview and
+  brings the same editor forward. Switch back to **Docked** to edit inside Blender.
+  Detaching from preview leaves the desktop window where you put it.
+
+Both modes keep Send, Pull and the selected sync mode connected. Window preview
+uses Windows Desktop Window Manager and shows the main window only. To see poses
+on the Blender rig itself, use Live Sync or Pull. Save each project's files separately.
+
 ## Animate and review
 
 On first opening or attaching, the bridge arranges the Cascadeur tab into three
@@ -57,7 +76,7 @@ on subsequent opens. Save the blend file with its UI layout to retain them.
 Use **+ > Cascadeur** to initialize the layout on a previously saved bridge tab.
 For changing poses in the two Blender views, use Pull or enable Live Sync.
 
-- Click inside Cascadeur to use its normal mouse controls, shortcuts and tools.
+- In Docked mode click inside Cascadeur to use its mouse controls, shortcuts and tools.
 - **+ > Cascadeur** adds a dedicated tab at the right end of the workspace row.
   Your Main or Layout tab keeps its own viewport. Opening Cascadeur again reuses
   its tab and attached session. The first open moves an older bridge tab to the end.
@@ -122,7 +141,7 @@ alignment and idle timing in a live Cascadeur scene still need verification.
 
 ## How the workspace works
 
-Cascadeur remains a separate running application. On Windows, the add-on removes
+Cascadeur remains a separate running application. In Docked mode, the add-on removes
 its outer window frame and positions its live interface over the workspace's
 main viewport. Blender's tabs, header, sidebar and other editors remain accessible.
 Window placement follows layout changes and monitor scaling. The dock sits just
@@ -132,7 +151,7 @@ The applications share the desktop through window docking. Scene contents and
 camera settings remain independent. Cascadeur must run locally in the same desktop
 session. Save animation edits in Cascadeur separately from the Blender `.blend`.
 
-While attached, a small local recovery process runs using Blender's bundled Python.
+While docked, a small local recovery process runs using Blender's bundled Python.
 It restores Cascadeur's frame and window placement if Blender exits unexpectedly,
 then stops. It does not use the network, close Cascadeur, or run when detached.
 The original archive and the pre-workspace source backup remain in this project.

@@ -152,7 +152,7 @@ def save_port_number() -> bool:
     try:
         with open(commands_path, "w") as configfile:
             csc_config.write(configfile)
-    except PermissionError as e:
+    except OSError:
         return False
     # Blender config
     config = get_config()

@@ -6,6 +6,7 @@ import socket
 import tempfile
 import time
 import unittest
+from unittest.mock import Mock
 
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "cascadeur_bridge"
 
@@ -25,6 +26,39 @@ files = load("cbb_test_files", "utils/file_handling.py")
 def frame(message):
     data = json.dumps(message, ensure_ascii=False).encode("utf-8")
     return str(len(data)).encode().ljust(64, b" ") + data
+
+
+class DispatchTests(unittest.TestCase):
+    def test_only_retry_before_accept_and_send_one_request(self):
+        for missed in (True, False):
+            server = protocol.ServerSocket(port=0, timeout=10)
+            self.addCleanup(server.close)
+            calls = []
+            server.send_message({"take": 1})
+            def launch():
+                calls.append(1)
+                return Mock(poll=lambda: 0)
+            server.request_peer(launch)
+            server._retry_at = 0
+            if missed:
+                server.run()
+                server.run()
+            with socket.create_connection(("127.0.0.1", server.port), 1) as peer:
+                server.run()
+                server.run()
+                self.assertEqual(peer.recv(1024), frame({"take": 1}))
+            self.assertEqual(len(calls), 2 if missed else 1)
+
+    def test_limit_notifications_and_never_duplicate_running_editor(self):
+        for code, expected in ((None, 1), (1, 1), (0, 4)):
+            server = protocol.ServerSocket(port=0, timeout=20)
+            self.addCleanup(server.close)
+            launch = Mock(return_value=Mock(poll=lambda: code))
+            server.request_peer(launch)
+            for _ in range(12):
+                server._retry_at = 0
+                server.run()
+            self.assertEqual(launch.call_count, expected)
 
 
 class ProtocolTests(unittest.TestCase):

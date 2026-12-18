@@ -174,9 +174,7 @@ class OperatorBaseClass(bpy.types.Operator):
         handler = CascadeurHandler()
         if not handler.is_csc_exe_path_valid:
             raise RuntimeError("Set a valid Cascadeur executable in add-on preferences.")
-        required = Path(handler.commands_path) / "cascadeur_bridge" / "temp_exporter.py"
-        if not required.is_file():
-            raise RuntimeError("Install this version's Cascadeur bridge scripts in add-on preferences first.")
+        handler.check_connector(context.scene.cbb_fbx_settings.cbb_port)
         from ..workspace.runtime import preferences, SESSION
         if SESSION:
             SESSION.sync.before_transfer()
@@ -198,7 +196,8 @@ class OperatorBaseClass(bpy.types.Operator):
     def begin(self, context, request, command):
         self._request = request
         self.server_socket.send_message(request)
-        CascadeurHandler().execute_csc_command(f"commands.cascadeur_bridge.{command}")
+        self.server_socket.request_peer(
+            lambda: CascadeurHandler().execute_csc_command(f"commands.cascadeur_bridge.{command}"))
         context.window_manager.modal_handler_add(self)
         # Keep transport polling independent of mouse/key modal events and
         # the foreign application's keyboard focus.

@@ -14,18 +14,14 @@ class CBB_PT_csc_bridge_info(PanelBasics, bpy.types.Panel):
     def draw(self, context):
         layout = self.layout
 
-        # Box - Social
+        from .. import bl_info
         box = layout.box()
-        box.label(text="Social")
+        box.label(text="Blender Cascadeur Porter")
         column = box.column()
 
         row = column.row(align=True)
         row.scale_y = 1.1
-        row.operator(
-            "wm.url_open", text="YouTube", icon="FILE_MOVIE"
-        ).url = "https://youtu.be/0muo9EPIPSE"
-        row.operator(
-            "wm.url_open", text="GitHub", icon="SCRIPT"
-        ).url = "https://github.com/arcsikex/cascadeur_bridge"
-        row = column.row()
-        row.scale_y = 1.5
+        row.operator("wm.url_open", text="Manual", icon="HELP").url = bl_info["doc_url"]
+        row.operator("wm.url_open", text="Issues", icon="URL").url = bl_info["tracker_url"]
+        column.operator("wm.url_open", text="GitHub", icon="SCRIPT").url = (
+            bl_info["tracker_url"].rsplit("/", 1)[0])

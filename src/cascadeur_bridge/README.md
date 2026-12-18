@@ -1,4 +1,4 @@
-# Cascadeur Bridge Workspace 2.1.3
+# Cascadeur Bridge Workspace 2.1.4
 
 A local GPL-3.0 fork of [Aron Nemeth's Cascadeur Bridge](https://github.com/arcsikex/cascadeur_bridge).
 
@@ -12,11 +12,11 @@ camera. The N sidebar stays closed by default to give Cascadeur more space.
 1. In Blender 4.0 or newer, disable the older Cascadeur Bridge add-on if enabled.
 2. Open **Edit > Preferences > Add-ons**, choose **Install...** (Blender 4.0/4.1)
    or **Install from Disk** in its menu (newer versions), and select
-   `cascadeur_bridge-workspace-2.1.3.zip`. Enable **Cascadeur Bridge for Blender**.
+   `cascadeur_bridge-workspace-2.1.4.zip`. Enable **Cascadeur Bridge for Blender**.
 3. In its preferences, set the Cascadeur executable. The standard Windows path
    `C:\Program Files\Cascadeur\cascadeur.exe` is detected automatically.
-4. Click **Install Requirements** to install this version's exchange commands.
-   In Cascadeur, choose **Commands > Reload scripts**, or restart Cascadeur.
+4. Start Cascadeur once, close it, then click **Install Connector** in preferences.
+   On Windows leave the commands folder blank for per-user setup.
 5. Click **+** beside Blender's workspace tabs, then click **Cascadeur** at the
    bottom of the regular menu. This immediately creates/reopens the workspace
    and starts or attaches Cascadeur. **N > CSC Bridge > Open Cascadeur Workspace**
@@ -35,12 +35,21 @@ Cascadeur command exchange have separate recorded coverage in the project
 validation report. Future Blender releases require renewed checks.
 The existing FBX bridge remains available on other systems; live docking does not.
 
-If the commands folder is protected, use the permissions appropriate to your
-installation, or configure Cascadeur's supported custom `ScriptsDir` and point
-the add-on's **Cascadeur commands folder** at that installation's `python/commands`
-folder. Merely choosing an arbitrary directory does not make Cascadeur load it.
-Commands are installed in a dedicated `cascadeur_bridge` subfolder. Existing
-`externals` commands from older bridge versions are left alone.
+## Connector setup
+
+On Windows, **Install Connector** adds `%LOCALAPPDATA%\BlenderCascadeurPorter\python`
+to Cascadeur's per-user `Python.Path`. It checks the command files and port,
+preserves existing paths and `ScriptsDir`, and stores backups under
+`%LOCALAPPDATA%\BlenderCascadeurPorter`. A missing or outdated connector also
+shows the setup button under **+** and in **CSC Bridge**. Restart Cascadeur if
+it was running during installation. Tested with Cascadeur 2026.2.2.
+
+If you already use custom scripts, **Cascadeur commands folder** can point to
+the active `python/commands` directory. This overrides per-user setup. Select
+**Commands > Reload scripts** in Cascadeur for this type of installation.
+To undo per-user setup, close Cascadeur and remove only the Porter entry from
+`Python.Path` in `%LOCALAPPDATA%\Nekki Limited\Cascadeur\settings.json`.
+The command package lives in the Porter folder under `python\cascadeur_bridge`.
 
 ## Choose where to edit
 
@@ -103,6 +112,8 @@ animate it there, select that same Blender armature, and import its action.
 An unrelated skeleton requires retargeting. The add-on rejects an ambiguous or
 missing matching rig rather than assigning animation to an arbitrary armature.
 Previous takes and all successfully imported batch takes remain saved actions.
+For characters already in Cascadeur, select **Animation** and send the armature
+only. Sending the whole scene again can create duplicate names and block export.
 
 Imports keep Blender's camera scene FPS and convert incoming key times to preserve
 seconds. The default additional animation offset is zero. Different frame rates
@@ -110,8 +121,8 @@ can produce fractional key times; the original animation is not overwritten.
 
 ## Animation sync
 
-Run **Install Requirements** after upgrading, then **Commands > Reload scripts**
-in Cascadeur. Select the matching Blender armature in Object Mode. Attach the
+Run **Install Connector** after upgrading and restart Cascadeur.
+Select the matching Blender armature in Object Mode. Attach the
 Cascadeur window and choose **Settings > Cascadeur Workspace > Sync**. The choice
 lasts for the current attachment. Use **N > CSC Bridge** in other 3D views.
 
@@ -135,9 +146,8 @@ remains explicit. Stop the preview before editing the rig or rendering. Saving,
 starting a transfer, detaching or changing targets ends the preview. Save the
 Cascadeur project independently.
 
-The Blender preview and action transfer were tested with a simulated peer.
-The installed Cascadeur 2026.2.2 event manager was exercised separately. Pose
-alignment and idle timing in a live Cascadeur scene still need verification.
+Live Sync and Send / Pull were exercised on a 58-bone character in Cascadeur
+2026.2.2 at 30 fps. Verify your own rig before production use.
 
 ## How the workspace works
 
@@ -160,8 +170,8 @@ The original archive and the pre-workspace source backup remain in this project.
 
 - **No window found:** open Cascadeur, confirm its executable path, then use
   **Attach Window**. With several Cascadeur windows, select the intended main window.
-- **Transfer does not start:** install this version's commands and reload scripts
-  in Cascadeur. A custom commands path must match Cascadeur's actual `ScriptsDir`.
+- **Transfer does not start:** click **Install Connector** and restart Cascadeur.
+  A custom commands path must match Cascadeur's active scripts directory.
 - **Transfer stalls:** use **Cancel Transfer**. The Blender-side exchange has a
   configurable timeout and never waits synchronously for socket input.
 - **Rig does not match:** send the same source rig to Cascadeur first or retarget
@@ -171,5 +181,5 @@ The original archive and the pre-workspace source backup remain in this project.
 - **Very small workspace:** enlarge the main viewport or collapse other editors.
   Cascadeur's own minimum interface size still applies.
 
-See the project's `docs/VALIDATION.md` for the measured coverage and limitations.
+See the [Porter manual](https://github.com/Axleonex/Blender-Cascadeur-Porter/blob/main/docs/USER-MANUAL.md) for setup and troubleshooting.
 The original project's documentation is preserved in `UPSTREAM_README.md`.

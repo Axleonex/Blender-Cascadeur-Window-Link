@@ -1,8 +1,8 @@
 # Blender Cascadeur Porter
 
-**User manual · Version 2.1.3 · Windows**
+**User manual · Version 2.1.4 · Windows**
 
-[Installer ZIP](../dist/cascadeur_bridge-workspace-2.1.3.zip) · [Print edition](Blender-Cascadeur-Porter-Manual.pdf) · [Project home](../README.md)
+[Installer ZIP](../dist/cascadeur_bridge-workspace-2.1.4.zip) · [Print edition](Blender-Cascadeur-Porter-Manual.pdf) · [Project home](../README.md)
 
 [Installation](#install-the-bridge) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Troubleshooting](#resolve-common-problems)
 
@@ -18,10 +18,10 @@ The workspace and transfer tests covered Blender **4.0 through 4.5**, **5.0 thro
 
 ### Set up both applications
 
-1. Download **cascadeur_bridge-workspace-2.1.3.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
+1. Download **cascadeur_bridge-workspace-2.1.4.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
 2. In Blender, open **Edit > Preferences > Add-ons**. Disable any older Cascadeur Bridge. Choose **Install** in Blender 4.0 or 4.1, or **Install from Disk** in the menu on newer versions. Select the ZIP and enable the add-on.
 3. Expand the add-on preferences. Check **Cascadeur executable**. The default Windows location is `C:\Program Files\Cascadeur\cascadeur.exe`. Browse to the file if you use another installation.
-4. Click **Install Requirements**. In Cascadeur choose **Commands > Reload scripts** or restart Cascadeur. Repeat this step after upgrading the bridge or changing Cascadeur installations.
+4. Open Cascadeur once and close it. Leave **Cascadeur commands folder** blank and click **Install Connector** in the add-on preferences. Windows setup installs for your account. Restart Cascadeur if it was open.
 5. Click **+** beside the workspace tabs and choose **Cascadeur**. If several windows are open, use **Attach Window** to select the intended scene window.
 
 ### Choose where to edit
@@ -48,7 +48,7 @@ Try a short motion in a copy of your project. Start in **Manual** mode with a si
 
 ### Keep only the intended take
 
-For a single action, leave **NLA Strips** and **All Actions** off in Blender Export Settings. Before a second transfer, check which action is active. Save the Blender file after you have reviewed the imported take.
+Leave **NLA Strips** and **All Actions** off for a single take. To update a character already in Cascadeur, choose **Animation**, select only the armature and click **Send**. Sending the whole scene again can duplicate object names and block export. Save both files separately.
 
 > **Check the result** — The original rig should move without a second character appearing. Pull requires a unique matching animated skeleton. A different skeleton needs retargeting first.
 
@@ -106,11 +106,11 @@ Start with **Manual** mode and one character. Read the status in **CSC Bridge** 
 
 Check the executable in add-on preferences. Open Cascadeur on the same Windows desktop, then choose **Attach Window**. If the dock disappeared after minimizing the host or switching tabs, return to the Cascadeur tab.
 
-### Install Requirements fails or transfers time out
+### Connector setup or transfer fails
 
-Check write access to the Cascadeur commands folder. If you use a custom **ScriptsDir**, point **Cascadeur commands folder** at its actual python/commands directory. An arbitrary writable folder will not load the commands.
+Choose **Install Connector** in preferences or the CSC Bridge sidebar. The installer verifies the files and port. On Windows it adds a search path under **%LOCALAPPDATA%\BlenderCascadeurPorter** and backs up changed files there.
 
-Use **Cancel Transfer** if needed. Verify the port under **Settings > Advanced**, run **Install Requirements** again and reload Cascadeur scripts. Check that a scene is open and FBX export is available.
+Restart Cascadeur once. Check that a scene is open and FBX export is available. Only set a custom commands folder if Cascadeur already loads that python/commands directory. Then use **Commands > Reload scripts**.
 
 ### Pull is disabled or the rig does not match
 
@@ -118,10 +118,10 @@ Stop playback. Select the original armature in Object Mode. Check for duplicate 
 
 ### The live pose looks wrong or stops updating
 
-Switch to Manual to restore the pose. Check bone names, axes, constraints, frame offset and matching frame rates. Test a normal Pull. Live pose alignment and update speed still need verification on a running production rig.
+Switch to Manual to restore the pose. Check bone names, axes, constraints, frame offset and matching frame rates. Test a normal Pull. The 58-bone backflip sample passed at 30 fps. Check your rig separately.
 
 ### Upgrade or remove the bridge
 
-Save both projects, detach Cascadeur and disable the add-on in Preferences. Install the new ZIP and refresh the commands, or remove the add-on. Removing the Blender add-on leaves the separate Cascadeur command files in place.
+Save both projects and detach. Disable the old add-on, install the new ZIP and run **Install Connector** again. Removing the add-on leaves the connector in place. See the packaged README for removal steps.
 
 > **Support** — Report the host version, Cascadeur build, bridge version, sync mode and exact status message. Reproduce with a small test rig before sharing any project files.

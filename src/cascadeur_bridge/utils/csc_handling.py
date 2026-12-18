@@ -2,7 +2,8 @@ import subprocess
 import platform
 import os
 
-from . import file_handling
+from . import file_handling, connector
+from pathlib import Path
 import bpy
 from ..addon_info import PACKAGE_NAME
 
@@ -60,21 +61,23 @@ class CascadeurHandler:
 
     @property
     def commands_path(self) -> str:
-        """
-        Get the path to the Cascadeur commands directory.
+        return str(self.connector_location()[0])
 
-        :return str: Directory path as a string.
-        """
-        addon_prefs = bpy.context.preferences.addons[PACKAGE_NAME].preferences
-        override = getattr(addon_prefs, "csc_commands_path", "")
-        if override:
-            return bpy.path.abspath(override)
-        resources_dir = (
-            os.path.join(self.csc_dir, "Contents", "MacOS", "resources")
-            if platform.system() == "Darwin"
-            else os.path.join(self.csc_dir, "resources")
-        )
-        return os.path.join(resources_dir, "scripts", "python", "commands")
+    def connector_location(self, installing=False):
+        """Respect explicit custom command roots and working legacy installations."""
+        prefs = bpy.context.preferences.addons[PACKAGE_NAME].preferences
+        if prefs.csc_commands_path:
+            return Path(bpy.path.abspath(prefs.csc_commands_path)), None
+        root, settings = connector.user_paths()
+        bundled = Path(self.csc_dir) / "resources" / "scripts" / "python" / "commands"
+        if root is None or (not installing and not (root / connector.PACKAGE).exists()
+                            and (bundled / connector.PACKAGE / "temp_exporter.py").is_file()):
+            return bundled, None
+        return root, settings
+
+    def check_connector(self, port):
+        root, settings = self.connector_location()
+        connector.check(root, port, settings)
 
     def start_cascadeur(self) -> None:
         """
@@ -85,13 +88,17 @@ class CascadeurHandler:
         csc_path = self.csc_exe_path_addon_preference
         subprocess.Popen([csc_path])
 
-    def execute_csc_command(self, command: str) -> None:
+    def execute_csc_command(self, command: str):
         """
         Execute a Cascadeur command using the specified executable path.
 
         :param command str: Cascadeur command to execute.
-        :return: None
+        Return the launcher so the bridge can distinguish a missed notification
+        from an editor that is still starting.
         """
         if not self.is_csc_exe_path_valid:
             raise RuntimeError("Set a valid Cascadeur executable in add-on preferences.")
-        subprocess.Popen([self.csc_exe_path_addon_preference, "--run-script", command])
+        if self.connector_location()[1] is not None:
+            command = command.removeprefix("commands.")
+        return subprocess.Popen([self.csc_exe_path_addon_preference, "--run-script", command],
+                                cwd=self.csc_dir, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

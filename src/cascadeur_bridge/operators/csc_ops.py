@@ -1,9 +1,7 @@
 import bpy
-import os
 import sys
-import configparser
 
-from ..utils import file_handling
+from ..utils import connector
 from ..utils.csc_handling import CascadeurHandler
 from .. import addon_info
 
@@ -40,38 +38,32 @@ class CBB_OT_start_cascadeur(bpy.types.Operator):
 
 
 class CBB_OT_install_required_files(bpy.types.Operator):
-    """Copy the necessary python script to Cascadeurs folder"""
+    """Install or repair animation commands for this user and verify the scene port"""
 
     bl_idname = "cbb.install_required_files"
-    bl_label = "Install Required Files"
+    bl_label = "Install Connector"
 
     @classmethod
     def poll(cls, context):
-        return CascadeurHandler().is_csc_exe_path_valid
+        return (context.scene is not None and addon_info.operation_completed
+                and CascadeurHandler().is_csc_exe_path_valid)
 
     def execute(self, context):
-        ch = CascadeurHandler()
-        # Copy commands
-        commands_source = os.path.join(addon_info.ADDON_PATH, "csc_files", "externals")
-        commands_path = os.path.join(ch.commands_path, "cascadeur_bridge")
-        result = file_handling.copy_files(
-            commands_source, commands_path,
-            [name for name in os.listdir(commands_source)
-             if os.path.isfile(os.path.join(commands_source, name))]
-        )
-        if not result:
-            self.report(
-                {"ERROR"}, "You don't have permission to copy the files for Cascadeur"
-            )
-            self.report({"INFO"}, "Choose a writable custom Cascadeur commands folder, or install with appropriate permissions")
-            return {"CANCELLED"}
-        config = configparser.ConfigParser()
-        config["Addon Settings"] = {"port": str(context.scene.cbb_fbx_settings.cbb_port)}
+        handler = CascadeurHandler()
         try:
-            with open(os.path.join(commands_path, "settings.cfg"), "w", encoding="utf-8") as stream:
-                config.write(stream)
-        except OSError as exc:
-            self.report({"ERROR"}, str(exc))
+            root, settings = handler.connector_location(installing=True)
+            port = context.scene.cbb_fbx_settings.cbb_port
+            restart = connector.install(root, port, settings)
+            handler.check_connector(port)
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.report({"ERROR"}, f"Connector setup failed: {exc}")
             return {"CANCELLED"}
-        self.report({"INFO"}, "Bridge scripts installed. Use Commands > Reload scripts in Cascadeur")
+        if restart:
+            message = "Connector installed. Restart Cascadeur once to load it."
+        elif settings:
+            message = f"Connector files verified on port {port}. Restart Cascadeur if it was open."
+        else:
+            message = "Connector installed. Choose Commands > Reload scripts in Cascadeur."
+        addon_info.transfer_status = message
+        self.report({"INFO"}, message)
         return {"FINISHED"}

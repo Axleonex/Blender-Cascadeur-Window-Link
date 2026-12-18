@@ -7,6 +7,7 @@ import socket
 import sys
 import tempfile
 from types import SimpleNamespace
+from unittest.mock import patch
 import zipfile
 
 import addon_utils
@@ -31,6 +32,23 @@ wm = ctx.window_manager
 assert wm.cbb_sync_mode == "MANUAL"
 prefs = runtime.preferences()
 prefs.csc_exe_path = bpy.app.binary_path
+if sys.platform == "win32":
+    from cascadeur_bridge.utils.csc_handling import CascadeurHandler
+    from cascadeur_bridge.utils import connector
+    user_settings = folder / "settings.json"
+    user_settings.write_text('{"ScriptsDir":"","Python":{"Path":["other"]}}')
+    user_root = folder / "Porter" / "python"
+    with patch.object(connector, "user_paths", return_value=(user_root, user_settings)):
+        assert bpy.ops.cbb.install_required_files() == {"FINISHED"}
+        assert bpy.ops.cbb.install_required_files() == {"FINISHED"}
+        assert json.loads(user_settings.read_bytes())["Python"]["Path"] == ["other", user_root.as_posix()]
+        handler = CascadeurHandler()
+        handler.check_connector(ctx.scene.cbb_fbx_settings.cbb_port)
+        with patch("subprocess.Popen") as run_command:
+            handler.execute_csc_command("commands.cascadeur_bridge.temp_exporter")
+            assert run_command.call_args.args[0][-1] == "cascadeur_bridge.temp_exporter"
+    assert addon.bl_info["doc_url"].endswith("/Blender-Cascadeur-Porter/blob/main/docs/USER-MANUAL.md")
+    assert addon.bl_info["tracker_url"].endswith("/Blender-Cascadeur-Porter/issues")
 prefs.csc_commands_path = str(folder / "commands")
 with socket.socket() as port:
     port.bind(("127.0.0.1", 0))

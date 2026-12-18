@@ -16,6 +16,12 @@ class CBB_MT_add_workspace(bpy.types.Menu):
         self.layout.menu_contents("WORKSPACE_MT_add")
         self.layout.separator()
         self.layout.operator_context = "INVOKE_DEFAULT"
+        if context.scene and hasattr(context.scene, "cbb_fbx_settings"):
+            from ..ui.main_panel import _needs_setup
+            from ..utils.csc_handling import CascadeurHandler
+            handler = CascadeurHandler()
+            if handler.is_csc_exe_path_valid and _needs_setup(handler, context.scene.cbb_fbx_settings.cbb_port):
+                self.layout.operator("cbb.install_required_files", text="Install Cascadeur Connector", icon="IMPORT")
         self.layout.operator("cbb.open_workspace", text="Cascadeur", icon="WORKSPACE")
 
 

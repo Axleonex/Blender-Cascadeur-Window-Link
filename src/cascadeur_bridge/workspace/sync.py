@@ -1,6 +1,5 @@
 """Per-dock sync. The workspace timer owns all Blender calls and socket polling."""
 import math
-from pathlib import Path
 import time
 
 import bpy
@@ -65,9 +64,9 @@ class Preview:
         if any(b.constraints for b in rig.pose.bones):
             raise ValueError("Use an unconstrained deform rig for Live Sync.")
         handler = CascadeurHandler()
-        if not handler.is_csc_exe_path_valid or not (
-                Path(handler.commands_path) / "cascadeur_bridge" / "live_sync.py").is_file():
-            raise ValueError("Install Requirements and reload Cascadeur scripts for Live Sync.")
+        if not handler.is_csc_exe_path_valid:
+            raise ValueError("Set the Cascadeur executable in add-on preferences.")
+        handler.check_connector(settings.cbb_port)
         self.rig = rig
         self.saved = {}
         self.scale = 0.01 / (settings.cbb_export_global_scale * scene.unit_settings.scale_length)
@@ -75,7 +74,8 @@ class Preview:
         try:
             self.server.send_message({"bones": list(rig.pose.bones.keys()),
                                       "frame": self.request_frame(context)})
-            handler.execute_csc_command("commands.cascadeur_bridge.live_sync")
+            self.server.request_peer(
+                lambda: handler.execute_csc_command("commands.cascadeur_bridge.live_sync"))
         except Exception:
             self.server.close()
             raise

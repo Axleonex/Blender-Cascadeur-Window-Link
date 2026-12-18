@@ -1,9 +1,28 @@
 import bpy
 import sys
 import textwrap
+import time
 from ..utils.csc_handling import CascadeurHandler
 from ..utils.config_handling import get_panel_name
 from .. import addon_info
+
+
+_setup_cache = None
+
+
+def _needs_setup(handler, port):
+    # UI redraws can run at the animation frame rate. Transfers always do a
+    # fresh check, but the sidebar only needs to refresh its prompt periodically.
+    global _setup_cache
+    now = time.monotonic()
+    if _setup_cache is None or now >= _setup_cache[0] or port != _setup_cache[1]:
+        try:
+            handler.check_connector(port)
+            needed = False
+        except (OSError, ValueError):
+            needed = True
+        _setup_cache = (now + 2, port, needed)
+    return _setup_cache[2]
 
 
 class PanelBasics:
@@ -29,6 +48,8 @@ class CBB_PT_parent_panel(PanelBasics, bpy.types.Panel):
         box.label(text="Cascadeur Workspace", icon="WORKSPACE")
         if sys.platform == "win32":
             box.prop(runtime.preferences(), "window_mode", expand=True)
+        if _ch.is_csc_exe_path_valid and _needs_setup(_ch, addon_props.cbb_port):
+            box.operator("cbb.install_required_files", icon="IMPORT")
         box.operator("cbb.open_workspace", text="Open Cascadeur Workspace", icon="WORKSPACE")
         row = box.row(align=True)
         row.enabled = sys.platform == "win32"

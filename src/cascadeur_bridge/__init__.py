@@ -1,13 +1,13 @@
 bl_info = {
     "name": "Cascadeur Bridge for Blender",
     "author": "Aron Nemeth; LapArt workspace integration",
-    "version": (2, 1, 3),
+    "version": (2, 1, 4),
     # FBX operator availability is checked through registered RNA at runtime.
     "blender": (4, 0, 0),
     "location": "View3D > Panels > CSC Bridge",
     "description": "Helps you to integrate Cascadeur to your workflow with Blender.",
-    "doc_url": "https://github.com/arcsikex/cascadeur_bridge",
-    "tracker_url": "https://github.com/arcsikex/cascadeur_bridge/issues",
+    "doc_url": "https://github.com/Axleonex/Blender-Cascadeur-Porter/blob/main/docs/USER-MANUAL.md",
+    "tracker_url": "https://github.com/Axleonex/Blender-Cascadeur-Porter/issues",
     "category": "Animation",
 }
 
@@ -91,13 +91,15 @@ class CBB_preferences(bpy.types.AddonPreferences):
         row = col.row()
         row.prop(self, "csc_exe_path")
         col.prop(self, "csc_commands_path")
+        if sys.platform == "win32" and not self.csc_commands_path:
+            col.label(text="Installs for your Windows account. Restart Cascadeur once after setup.")
         col.prop(self, "transfer_timeout")
         if sys.platform == "win32":
             col.prop(self, "window_mode")
         row = col.row()
         row.operator(
             "cbb.install_required_files",
-            text="Install Requirements",
+            text="Install Connector",
             icon="MODIFIER",
         )
         col.separator()

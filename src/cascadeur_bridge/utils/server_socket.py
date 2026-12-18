@@ -21,6 +21,7 @@ class ServerSocket:
         self._expected = None
         self.deadline = time.monotonic() + timeout
         self.closed = False
+        self._retry = None
         try:
             # Windows SO_REUSEADDR could let two bridges share one port.
             if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
@@ -35,6 +36,13 @@ class ServerSocket:
     @property
     def port(self):
         return self.sock.getsockname()[1]
+
+    def request_peer(self, launch):
+        """Cascadeur can miss a CLI notification while its window is changing."""
+        self._launcher = launch()
+        self._retry = launch
+        self._retries_left = 3
+        self._retry_at = time.monotonic() + 3
 
     def send_message(self, message):
         if self.closed:
@@ -54,8 +62,16 @@ class ServerSocket:
         if self.client_socket is None:
             try:
                 self.client_socket, _ = self.sock.accept()
+                self._retry = None
                 self.client_socket.setblocking(False)
             except BlockingIOError:
+                # Only repeat a completed notification. Never start another
+                # editor while the launcher is running or replay transfer data.
+                if (self._retry and self._retries_left and time.monotonic() >= self._retry_at
+                        and self._launcher is not None and self._launcher.poll() == 0):
+                    self._retries_left -= 1
+                    self._launcher = self._retry()
+                    self._retry_at = time.monotonic() + 3
                 return
         if self._outgoing:
             try:
@@ -105,6 +121,7 @@ class ServerSocket:
         if self.closed:
             return
         self.closed = True
+        self._retry = None
         for sock in (self.client_socket, self.sock):
             if sock is not None:
                 try:

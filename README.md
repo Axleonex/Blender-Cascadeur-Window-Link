@@ -2,13 +2,13 @@
 
 Open Cascadeur in its own Blender or Bforartists workspace. Send a rig, animate it in Cascadeur, then bring the take back to the original armature for camera review.
 
-**[Download the v2.1.3 installer](https://github.com/Axleonex/Blender-Cascadeur-Porter/raw/refs/heads/main/dist/cascadeur_bridge-workspace-2.1.3.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Porter-Manual.pdf)
+**[Download the v2.1.4 installer](https://github.com/Axleonex/Blender-Cascadeur-Porter/raw/refs/heads/main/dist/cascadeur_bridge-workspace-2.1.4.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Porter-Manual.pdf)
 
 ## Get started
 
-1. Install the [add-on ZIP](dist/cascadeur_bridge-workspace-2.1.3.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
-2. Enable **Cascadeur Bridge for Blender**. Check **Cascadeur executable** in its preferences and click **Install Requirements**.
-3. Choose **Commands > Reload scripts** in Cascadeur. In Blender, click **+ > Cascadeur** beside the workspace tabs.
+1. Install the [add-on ZIP](dist/cascadeur_bridge-workspace-2.1.4.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
+2. Open Cascadeur once and close it. Enable **Cascadeur Bridge for Blender**, check **Cascadeur executable** and click **Install Connector**. Leave the optional commands folder blank for per-user Windows setup.
+3. Click **+ > Cascadeur** beside the workspace tabs. If Cascadeur was already running during installation, restart it once first.
 4. Follow the [first transfer walkthrough](docs/USER-MANUAL.md#bring-back-your-first-take) with a copy of your character. Save both projects independently.
 
 ## Workspace layout
@@ -23,6 +23,8 @@ If Cascadeur is stuck at the viewport size, click **Show Desktop Editor** in the
 
 ## Animation exchange
 
+For a character already in Cascadeur, choose **Animation**, select the original armature and send it with **Selected Objects** enabled. Sending the whole scene again can duplicate names and prevent FBX export. Use **Pull** to store the new take in Blender.
+
 | Mode | When to use it | What gets saved |
 | --- | --- | --- |
 | Manual | Choose exactly when to send or pull | Pull adds an action and preserves the previous take |
@@ -35,11 +37,11 @@ A matching rig is required. The bridge does not retarget different skeletons. Th
 
 - Windows is required for docking and sync. Install Cascadeur separately with FBX export available.
 - Workspace, FBX and sync checks passed on one build per Blender minor version from 4.0 through 4.5 and 5.0 through 5.3, plus Bforartists 5.2.0.
-- Windows testing verified a real Cascadeur editor in Bforartists 5.2.0, including docking, live preview, resizing and detach. Sync checks used a simulated peer. Live pose alignment and timing still need verification on a production rig.
+- Windows testing verified a real Cascadeur editor in Bforartists 5.2.0, including docking, live preview, resizing and detach. Live Sync and animation-only Send and Pull passed in both window modes on Blender 5.2.2 and Bforartists 5.2.0 with Cascadeur 2026.2.2. See [test results](docs/VALIDATION.md) for the tested rig and limits.
 
 ## Build and test
 
-The installable package lives in [dist](dist). The [manifest](dist/cascadeur_bridge-workspace-2.1.3.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
+The installable package lives in [dist](dist). The [manifest](dist/cascadeur_bridge-workspace-2.1.4.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
 
 **[PowerShell]** Run from the repository root with Blender on your PATH.
 

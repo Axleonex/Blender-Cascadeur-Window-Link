@@ -2,14 +2,18 @@
 
 Open Cascadeur in its own Blender or Bforartists workspace. Send a rig, animate it in Cascadeur, then bring the take back to the original armature for camera review.
 
-**[Download the v2.1.1 installer](https://github.com/Axleonex/Blender-Cascadeur-Porter/raw/refs/heads/main/dist/cascadeur_bridge-workspace-2.1.1.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Porter-Manual.pdf)
+**[Download the v2.1.2 installer](https://github.com/Axleonex/Blender-Cascadeur-Porter/raw/refs/heads/main/dist/cascadeur_bridge-workspace-2.1.2.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Porter-Manual.pdf)
 
 ## Get started
 
-1. Install the [add-on ZIP](dist/cascadeur_bridge-workspace-2.1.1.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
+1. Install the [add-on ZIP](dist/cascadeur_bridge-workspace-2.1.2.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
 2. Enable **Cascadeur Bridge for Blender**. Check **Cascadeur executable** in its preferences and click **Install Requirements**.
 3. Choose **Commands > Reload scripts** in Cascadeur. In Blender, click **+ > Cascadeur** beside the workspace tabs.
 4. Follow the [first transfer walkthrough](docs/USER-MANUAL.md#bring-back-your-first-take) with a copy of your character. Save both projects independently.
+
+## Workspace layout
+
+Cascadeur occupies the right 70% of the tab. Check framing in the upper left camera view and foot contact in the lower left right-orthographic view. Files without a camera start with a front view. The Blender timeline and asset shelf stay out of the way on this tab. You can resize the panes after setup.
 
 ## Animation exchange
 
@@ -29,7 +33,7 @@ A matching rig is required. The bridge does not retarget different skeletons. Th
 
 ## Build and test
 
-The installable package lives in [dist](dist). The [manifest](dist/cascadeur_bridge-workspace-2.1.1.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
+The installable package lives in [dist](dist). The [manifest](dist/cascadeur_bridge-workspace-2.1.2.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
 
 **[PowerShell]** Run from the repository root with Blender on your PATH.
 

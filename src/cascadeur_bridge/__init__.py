@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Cascadeur Bridge for Blender",
     "author": "Aron Nemeth; LapArt workspace integration",
-    "version": (2, 1, 1),
+    "version": (2, 1, 2),
     # FBX operator availability is checked through registered RNA at runtime.
     "blender": (4, 0, 0),
     "location": "View3D > Panels > CSC Bridge",

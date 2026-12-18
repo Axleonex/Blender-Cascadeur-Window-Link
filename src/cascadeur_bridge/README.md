@@ -1,4 +1,4 @@
-# Cascadeur Bridge Workspace 2.1.1
+# Cascadeur Bridge Workspace 2.1.2
 
 A local GPL-3.0 fork of [Aron Nemeth's Cascadeur Bridge](https://github.com/arcsikex/cascadeur_bridge).
 
@@ -12,7 +12,7 @@ camera. The N sidebar stays closed by default to give Cascadeur more space.
 1. In Blender 4.0 or newer, disable the older Cascadeur Bridge add-on if enabled.
 2. Open **Edit > Preferences > Add-ons**, choose **Install...** (Blender 4.0/4.1)
    or **Install from Disk** in its menu (newer versions), and select
-   `cascadeur_bridge-workspace-2.1.1.zip`. Enable **Cascadeur Bridge for Blender**.
+   `cascadeur_bridge-workspace-2.1.2.zip`. Enable **Cascadeur Bridge for Blender**.
 3. In its preferences, set the Cascadeur executable. The standard Windows path
    `C:\Program Files\Cascadeur\cascadeur.exe` is detected automatically.
 4. Click **Install Requirements** to install this version's exchange commands.
@@ -43,6 +43,19 @@ Commands are installed in a dedicated `cascadeur_bridge` subfolder. Existing
 `externals` commands from older bridge versions are left alone.
 
 ## Animate and review
+
+On first opening or attaching, the bridge arranges the Cascadeur tab into three
+views. Cascadeur gets the right 70% at full height, including its own timeline.
+The upper left shows the scene camera with overlays and camera locking off.
+Without a scene camera, this pane starts in front orthographic view. The lower
+left uses right orthographic view to check silhouettes and foot placement.
+
+The layout replaces the old editors on the Cascadeur tab only. Blender's
+timeline, asset shelf, Outliner and Properties remain available in Main or
+Layout. Drag the dividers to resize the views. The bridge keeps your changes
+on subsequent opens. Save the blend file with its UI layout to retain them.
+Use **+ > Cascadeur** to initialize the layout on a previously saved bridge tab.
+For changing poses in the two Blender views, use Pull or enable Live Sync.
 
 - Click inside Cascadeur to use its normal mouse controls, shortcuts and tools.
 - **+ > Cascadeur** adds a dedicated tab at the right end of the workspace row.

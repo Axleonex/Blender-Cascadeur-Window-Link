@@ -1,8 +1,8 @@
 # Blender Cascadeur Porter
 
-**User manual · Version 2.1.1 · Windows**
+**User manual · Version 2.1.2 · Windows**
 
-[Installer ZIP](../dist/cascadeur_bridge-workspace-2.1.1.zip) · [Print edition](Blender-Cascadeur-Porter-Manual.pdf) · [Project home](../README.md)
+[Installer ZIP](../dist/cascadeur_bridge-workspace-2.1.2.zip) · [Print edition](Blender-Cascadeur-Porter-Manual.pdf) · [Project home](../README.md)
 
 [Installation](#install-the-bridge) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Troubleshooting](#resolve-common-problems)
 
@@ -18,7 +18,7 @@ The workspace and transfer tests covered Blender **4.0 through 4.5**, **5.0 thro
 
 ### Set up both applications
 
-1. Download **cascadeur_bridge-workspace-2.1.1.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
+1. Download **cascadeur_bridge-workspace-2.1.2.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
 2. In Blender, open **Edit > Preferences > Add-ons**. Disable any older Cascadeur Bridge. Choose **Install** in Blender 4.0 or 4.1, or **Install from Disk** in the menu on newer versions. Select the ZIP and enable the add-on.
 3. Expand the add-on preferences. Check **Cascadeur executable**. The default Windows location is `C:\Program Files\Cascadeur\cascadeur.exe`. Browse to the file if you use another installation.
 4. Click **Install Requirements**. In Cascadeur choose **Commands > Reload scripts** or restart Cascadeur. Repeat this step after upgrading the bridge or changing Cascadeur installations.
@@ -50,7 +50,7 @@ For a single action, leave **NLA Strips** and **All Actions** off in Blender Exp
 
 ## Work in the Cascadeur tab
 
-The tab contains Cascadeur's own Windows interface. Your **Main** or **Layout** workspace keeps its viewport. Reopening Cascadeur reuses the existing bridge tab.
+The tab contains Cascadeur on the right (70%). The left side splits evenly between the scene camera above and right orthographic view below. Without a camera, the top view starts in front orthographic mode. Drag the dividers to resize.
 
 ### Header controls
 
@@ -62,7 +62,7 @@ The tab contains Cascadeur's own Windows interface. Your **Main** or **Layout** 
 
 ### Manage windows and takes
 
-Clicking a different app leaves the dock visible wherever the host is visible. Other windows can cover it normally. Switching workspaces or minimizing Blender hides the dock until you return.
+Open **+ > Cascadeur** once to update an older bridge tab. The Blender timeline and asset shelf stay in Main or Layout. Cascadeur keeps its own timeline. Switching apps keeps the dock visible. Switching tabs or minimizing the host hides it.
 
 Use **Import Scene** to bring in scene objects. **Import All Actions** processes the open Cascadeur scenes as takes for the selected rig. **Import All Scenes** brings in their objects. Save a copy before running a batch.
 

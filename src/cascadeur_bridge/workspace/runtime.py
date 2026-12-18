@@ -13,7 +13,7 @@ from bpy.app.handlers import persistent
 
 from .geometry import viewport_rectangle
 from .window_dock import NativeWindows
-from . import sync
+from . import sync, layout as review_layout
 
 WORKSPACE_KEY = "cascadeur_bridge_workspace"
 RETURN_KEY = "cascadeur_bridge_return_workspace"
@@ -43,6 +43,8 @@ def is_workspace(workspace):
 
 def host_area(window):
     areas = [a for a in window.screen.areas if a.type == "VIEW_3D"]
+    if window.workspace.get(review_layout.LAYOUT_KEY) and len(areas) == 3:
+        return max(areas, key=lambda a: a.x)
     return max(areas, key=lambda a: a.width * a.height, default=None)
 
 
@@ -82,6 +84,7 @@ def create_workspace(context):
                             result = bpy.ops.workspace.reorder_to_back()
                             if "CANCELLED" not in result:
                                 workspace[PLACED_KEY] = True
+                review_layout.schedule(bound_window, workspace)
                 current_area = host_area(bound_window)
                 if current_area is None:
                     current_area = max(bound_window.screen.areas, key=lambda a: a.width * a.height)
@@ -194,7 +197,8 @@ class DockSession:
             self.sync.tick(bpy.context, is_workspace(window.workspace))
         hwnd = self.snapshot["hwnd"]
         if (not is_workspace(window.workspace) or self.native.u.IsIconic(self.host)
-                or not self.native.u.IsWindowVisible(self.host) or window.screen.is_temporary):
+                or not self.native.u.IsWindowVisible(self.host) or window.screen.is_temporary
+                or review_layout.building(window)):
             self.native.hide(hwnd)
             return
         area = host_area(window)
@@ -252,6 +256,8 @@ def attach(context, hwnd=None):
         raise RuntimeError("Live workspace docking requires Windows. FBX transfers remain available.")
     if not is_workspace(context.window.workspace):
         create_workspace(context)
+    else:
+        review_layout.schedule(context.window, context.window.workspace)
     detach()
     from ..utils.csc_handling import CascadeurHandler
     handler = CascadeurHandler()
@@ -291,6 +297,7 @@ def update():
 
 @persistent
 def before_load(_):
+    review_layout.clear()
     for callback in list(_pending):
         if bpy.app.timers.is_registered(callback):
             bpy.app.timers.unregister(callback)

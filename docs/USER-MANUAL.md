@@ -1,10 +1,10 @@
 # Cascadeur Blender Link
 
-**User manual · Version 2.1.4 · Windows**
+**User manual · Version 2.4.0 · Windows**
 
-[Installer ZIP](../dist/Cascadeur-Blender-Link-2.1.4.zip) · [Print edition](Cascadeur-Blender-Link-Manual.pdf) · [Project home](../README.md)
+[Installer ZIP](../dist/Cascadeur-Blender-Link-2.4.0.zip) · [Print edition](Cascadeur-Blender-Link-Manual.pdf) · [Project home](../README.md)
 
-[Installation](#install-cascadeur-blender-link) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Troubleshooting](#resolve-common-problems)
+[Installation](#install-cascadeur-blender-link) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Capture](#compare-record-and-bake-takes) · [Troubleshooting](#resolve-common-problems)
 
 ## Install Cascadeur Blender Link
 
@@ -18,7 +18,7 @@ The workspace and transfer tests covered Blender **4.0 through 4.5**, **5.0 thro
 
 ### Set up both applications
 
-1. Download **Cascadeur-Blender-Link-2.1.4.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
+1. Download **Cascadeur-Blender-Link-2.4.0.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
 2. In Blender, open **Edit > Preferences > Add-ons**. Disable any previous version first. Choose **Install** in Blender 4.0 or 4.1, or **Install from Disk** in the menu on newer versions. Select the ZIP and enable the add-on.
 3. Expand the add-on preferences. Check **Cascadeur executable**. The default Windows location is `C:\Program Files\Cascadeur\cascadeur.exe`. Browse to the file if you use another installation.
 4. Open Cascadeur once and close it. Leave **Cascadeur commands folder** blank and click **Install Connector** in the add-on preferences. Windows setup installs for your account. Restart Cascadeur if it was open.
@@ -44,7 +44,7 @@ Try a short motion in a copy of your project. Start in **Manual** mode with a si
 
 4. In Blender, make the original armature active again. Under **Cascadeur > Blender**, choose **Export All Objects** for this single-character test. Check that **Blender Import Settings > Import Animation** is enabled.
 5. Click **Pull**. The add-on assigns the new action to the matching armature. To review through your scene camera instead, use **Pull & Camera**.
-6. Scrub through the motion. Open **Dope Sheet > Action Editor** to find the new take. Use the action selector to compare it with the previous take, which the add-on keeps saved.
+6. Scrub through the motion. Open **Compare Takes** in the sidebar after pulling a second action. The add-on keeps previous takes on this rig.
 
 ### Keep only the intended take
 
@@ -86,17 +86,39 @@ Leave the Cascadeur tab to pull the current take once. Keep the same Blender sce
 
 ### Live Sync (Preview)
 
-Use an unconstrained deform rig with unique matching joint names, default FBX axes and matching frame rates. Turn off Apply Transform. Test with a disposable project first.
+In Manual, click **Check Live Rig**. Use unique matching joints, a fixed rig and parents, default FBX axes and matching FPS. Disable Apply Transform. Avoid constraints, drivers and active NLA tracks.
 
-1. Choose **Cascadeur leads** to follow its playhead in Blender. Choose **Blender leads** to scrub in Blender and request the corresponding Cascadeur pose.
+1. Pause before switching leaders. With **Cascadeur leads**, play or scrub in Cascadeur. With **Blender leads**, scrub or use the Link menu to play, pause or step.
 2. Set **Frame offset** to the Blender frame that corresponds to Cascadeur frame zero. For example, use 1 to align Cascadeur frame 0 with Blender frame 1.
 3. Scrub within the animation range. **Pull** stores the take as a Blender action. Choose **Manual** to discard the temporary pose. Stop preview before editing the rig or rendering.
 
-### Preview or import?
+### Check the connection
 
-Use Live Sync to check a pose against a camera angle. Use Pull before you render, edit keys or close Cascadeur. To try another character, switch back to Manual and select the new rig first.
+The sidebar shows the rig, last frame and reply age. A stalled preview can retry three times on the same scene and rig. If it stops, check the target and reattach. Confirm any interrupted transfer before trying it again.
 
 > **Experimental** — Poses travel from Cascadeur to Blender. Use Send for the reverse direction. Preview samples up to ten times per second during idle events and may pause during edits. It does not stream scale or create keyframes. Saving, transferring, detaching or changing targets ends preview.
+
+## Compare, record and bake takes
+
+Open **Settings** in the Cascadeur tab for the full controls. The header’s **Link** menu gives quick access to common actions.
+
+### Compare two actions
+
+In Manual, select the receiving armature. In **Compare Takes**, use the menus to choose two saved actions. Click **A** and **B** at the same frame. Choose **Keep** to use the displayed action or **Cancel** to restore the original. Save the Blender file to retain the history.
+
+### Capture motion in Live Sync
+
+1. Match the frame rates. For a quick pass, click **Record**, then play or scrub. Click **Stop** and inspect the sample and gap counts. Revisiting a frame replaces its earlier sample.
+2. Choose **Save Take** to create a new action or **Discard** to abandon the pass. Saving the Blender file stops recording. The pass stays in memory only. Save the take before detaching or closing.
+3. For every frame, pause playback. Set the inclusive Cascadeur range and click **Bake Range**. With offset 1, frames 0 through 123 become 1 through 124. A missing frame or cancellation leaves your action intact.
+
+### Preview a camera or prop
+
+Before Live Sync, enter the exact Cascadeur **Camera** name. The upper view uses a temporary camera. Match the render aspect ratio and check lens warnings. The production camera and output settings stay unchanged.
+
+Send a reference mesh with **Selected Objects**. Enter its exact Cascadeur name under **Prop** and choose a static local mesh or empty in **Preview on**. Use unique names. Stop Live Sync to release the preview. Record and Bake capture the rig only.
+
+> **GLB models** — Select a mesh and its armature in Object Mode. Use **Send GLB Model** or **Import GLB Model** with glTF 2.0 enabled. If unavailable, use FBX. Keep using FBX for animation.
 
 ## Resolve common problems
 

@@ -9,6 +9,7 @@ from .addon_properties import get_csc_export_settings
 from ..utils import file_handling
 from ..utils.server_socket import ServerSocket
 from ..utils.csc_handling import CascadeurHandler
+from ..workspace import takes
 
 _active = {}
 
@@ -129,7 +130,7 @@ def apply_action(armature, action, action_name="cascadeur_action", slot=None):
     if armature.type != "ARMATURE":
         raise ValueError("Select a Blender armature object to receive the action.")
     data = armature.animation_data_create()
-    if data.action:
+    if data.action and not data.action.library:
         data.action.use_fake_user = True
     action.name = action_name
     action.use_fake_user = True
@@ -166,9 +167,18 @@ class OperatorBaseClass(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
+        from ..workspace.runtime import SESSION
+        if SESSION and SESSION.sync.live and SESSION.sync.live.capture:
+            cls.poll_message_set("Save or discard the recording first.")
+            return False
+        if takes.active():
+            cls.poll_message_set("Keep or cancel the take comparison first.")
+            return False
         return bool(context.window and addon_info.operation_completed)
 
     def start_operator(self, context):
+        if takes.active():
+            raise RuntimeError("Keep or cancel the take comparison first.")
         if not addon_info.operation_completed:
             raise RuntimeError("A Cascadeur transfer is already running.")
         handler = CascadeurHandler()
@@ -384,9 +394,27 @@ class CBB_OT_import_action_to_selected(OperatorBaseClass):
                         raise RuntimeError("No unique animated armature matches the selected Blender rig. "
                                            "Send the same rig to Cascadeur first; retargeting is not automatic.")
                     source = matches[0]
-                    chosen = source.animation_data.action
+                    incoming = source.animation_data.action
                     slot = getattr(source.animation_data, "action_slot", None)
-                    apply_action(self.ao, chosen, action_name_from_file(file), slot=slot)
+                    label = action_name_from_file(file)
+                    created = self.ao.animation_data is None
+                    data = self.ao.animation_data_create()
+                    old, old_slot = data.action, getattr(data, "action_slot", None)
+                    old_fake = old.use_fake_user if old else False
+                    try:
+                        apply_action(self.ao, incoming, label, slot=slot)
+                        takes.add(self.ao, incoming, label)
+                        chosen = incoming
+                    except Exception:
+                        if created:
+                            self.ao.animation_data_clear()
+                        else:
+                            data.action = old
+                            if old and hasattr(data, "action_slot"):
+                                data.action_slot = old_slot
+                            if old and not old.library:
+                                old.use_fake_user = old_fake
+                        raise
                     file_handling.delete_file(file)
                 finally:
                     # Also remove objects from a partially failed importer.

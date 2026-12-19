@@ -106,6 +106,34 @@ def checks():
     assert len(rig.data.bones) >= 40 and any(o.type == "MESH" for o in scene.objects)
     assert original and original.frame_range[1] >= 60
     scene.frame_start, scene.frame_end = 0, int(original.frame_range[1])
+    if "--scene-channels" in sys.argv:
+        # Add the standard Camera(0) in Cascadeur before running this test.
+        scene.cbb_camera_source = "Camera(0)"
+        scene.cbb_prop_source = "MeshObject(0)"
+        prop = bpy.data.objects.new("Disposable prop", None)
+        scene.collection.objects.link(prop)
+        prop.location.x = 100
+        scene.cbb_prop_target = prop
+        original_camera = scene.camera
+        original_objects = set(scene.objects)
+        wm.cbb_timeline_source = "CASCADEUR"
+        wm.cbb_sync_mode = "LIVE"
+        for _ in range(250):
+            yield 0.1
+            if session.sync.live and session.sync.live.last_reply:
+                break
+        assert session.sync.live and session.sync.live.last_reply, addon_info.transfer_status
+        preview = session.sync.live.channels
+        assert preview.view and preview.camera and preview.view[0].camera == preview.camera, wm.cbb_channels_status
+        assert preview.camera.data.lens == 17.5 and scene.camera == original_camera
+        assert prop.location.x != 100 and len(scene.objects) == len(original_objects) + 1, wm.cbb_channels_status
+        report("SCENE", wm.cbb_channels_status, tuple(prop.location))
+        wm.cbb_sync_mode = "MANUAL"
+        yield 0.6
+        assert set(scene.objects) == original_objects and scene.camera == original_camera
+        assert tuple(prop.location) == (100, 0, 0)
+        report("CHANNELS PASS")
+        return
     objects = set(scene.objects)
     report("RIG", len(rig.data.bones), len(objects), tuple(original.frame_range))
     for mode in ("DOCKED", "DESKTOP"):
@@ -115,11 +143,80 @@ def checks():
         assert bool(session.preview) == (mode == "DESKTOP")
         report("MODE", mode)
         before = rig.animation_data.action
+        before_slot = rig.animation_data.action_slot if hasattr(rig.animation_data, "action_slot") else None
         reference = {}
         for frame in (10, 20, 40):
             scene.frame_set(frame)
             reference[frame] = positions(rig)
         assert (reference[10]["pelvis"] - reference[40]["pelvis"]).length > 0.05
+        # Verify the connector before modifying the disposable animation.
+        def command(action):
+            with bpy.context.temp_override(window=win, area=runtime.host_area(win)):
+                assert bpy.ops.cbb.live_control(command=action) == {"FINISHED"}, action
+
+        def wait_for(condition, limit=250):
+            for _ in range(limit):
+                yield 0.1
+                if condition():
+                    return
+            raise AssertionError(addon_info.transfer_status)
+
+        wm.cbb_timeline_source = "BLENDER"
+        scene.frame_set(10)
+        command("CHECK")
+        yield from wait_for(lambda: session.sync.live is None)
+        assert "Rig matches" in addon_info.transfer_status, addon_info.transfer_status
+        wm.cbb_sync_mode = "LIVE"
+        yield from wait_for(lambda: session.sync.live and session.sync.live.last_reply)
+        live = session.sync.live
+        report("CAPABILITIES", live.fps, live.length, bool(live.session))
+        assert live.fps == 30 and live.length == 124 and live.session
+        # Simulate a network interruption while the original target remains attached.
+        live.server.close()
+        yield from wait_for(lambda: live.retries or not session.sync.live)
+        yield from wait_for(lambda: live.retries == 0 or not session.sync.live)
+        assert session.sync.live is live, addon_info.transfer_status
+        report("RECONNECTED")
+        command("RECORD")
+        command("PLAY")
+        yield from wait_for(lambda: scene.frame_current >= 23)
+        command("PAUSE")
+        command("STOP")
+        report("RECORDED", live.capture.count, live.capture.gaps)
+        assert live.capture.count >= 2
+        command("SAVE")
+        recorded = rig.animation_data.action
+        assert recorded != before and rig.cbb_takes[-1].action == recorded
+        rig.animation_data.action = before
+        if before_slot:
+            rig.animation_data.action_slot = before_slot
+        wm.cbb_frame_offset = 1
+        scene.frame_set(11)
+        wm.cbb_sync_mode = "LIVE"
+        yield from wait_for(lambda: session.sync.live and session.sync.live.last_reply)
+        wm.cbb_bake_start, wm.cbb_bake_end = 0, 123
+        command("BAKE")
+        yield from wait_for(lambda: session.sync.live.capture.count >= 2)
+        command("DISCARD")
+        assert rig.animation_data.action == before and scene.frame_current == 11
+        wm.cbb_sync_mode = "LIVE"
+        yield from wait_for(lambda: session.sync.live and session.sync.live.last_reply)
+        command("BAKE")
+        yield from wait_for(lambda: session.sync.live is None, 800)
+        report("BAKE", addon_info.transfer_status)
+        baked = rig.animation_data.action
+        assert baked != before and tuple(baked.frame_range) == (1, 124)
+        assert rig.cbb_takes[-1].action == baked
+        for frame in reference:
+            scene.frame_set(frame + 1)
+            actual = positions(rig)
+            error = max((actual[k] - val).length for k, val in reference[frame].items())
+            report("BAKE_ERROR_METRES", frame, error)
+            assert error < 0.01, error
+        rig.animation_data.action = before
+        if before_slot:
+            rig.animation_data.action_slot = before_slot
+        wm.cbb_frame_offset = 0
         # Live Sync should reproduce this exported take at the same timestamps.
         wm.cbb_timeline_source = "BLENDER"
         wm.cbb_sync_mode = "LIVE"
@@ -142,6 +239,8 @@ def checks():
         # Send a deliberately different take so a stale re-export cannot pass.
         action = before.copy()
         rig.animation_data.action = action
+        if before_slot:
+            rig.animation_data.action_slot = action.slots[0]
         from cascadeur_bridge.operators.fbx_transfer import action_curves
         curve, = [f for f in action_curves(action)
                   if f.data_path == 'pose.bones["pelvis"].location' and f.array_index == 0]

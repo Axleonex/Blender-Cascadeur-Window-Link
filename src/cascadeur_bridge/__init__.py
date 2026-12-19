@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Cascadeur Blender Link",
     "author": "Aron Nemeth; LapArt workspace integration",
-    "version": (2, 1, 4),
+    "version": (2, 4, 0),
     # FBX operator availability is checked through registered RNA at runtime.
     "blender": (4, 0, 0),
     "location": "View3D > Panels > Cascadeur Blender Link",

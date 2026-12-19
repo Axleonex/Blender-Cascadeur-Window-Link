@@ -165,6 +165,108 @@ session.tick(ctx, True)
 assert not session.live and wm.cbb_sync_mode == "MANUAL"
 assert "does not match" in addon_info.transfer_status
 peers[-1].close()
+# Reject moving rig space before a seek or pose overwrite.
+parent = bpy.data.objects.new("Moving", None)
+ctx.scene.collection.objects.link(parent)
+rig.parent = parent
+parent.keyframe_insert("location", frame=1)
+parent.location.x = 1
+parent.keyframe_insert("location", frame=3)
+wm.cbb_sync_mode = "LIVE"
+session.tick(ctx, True)
+assert not session.live and "fixed armature" in addon_info.transfer_status, addon_info.transfer_status
+rig.parent = None
+parent_action = parent.animation_data.action
+bpy.data.objects.remove(parent, do_unlink=True)
+bpy.data.actions.remove(parent_action)
+constraint = rig.pose.bones["root"].constraints.new("COPY_LOCATION")
+wm.cbb_sync_mode = "LIVE"
+session.tick(ctx, True)
+assert not session.live and "unconstrained" in addon_info.transfer_status
+rig.pose.bones["root"].constraints.remove(constraint)
+
+def connected():
+    wm.cbb_sync_mode = "LIVE"
+    session.tick(ctx, True)
+    assert session.live, addon_info.transfer_status
+    peer = peers[-1]
+    peer.recv(4096)
+    send(peer, packet)
+    session.tick(ctx, True)
+    assert session.live, addon_info.transfer_status
+    peer.recv(4096)
+    return peer
+
+packet = dict(reply, session="stable", length=30, frame=1,
+              fps=ctx.scene.render.fps / ctx.scene.render.fps_base)
+peer = connected()
+session.control(ctx, "RECORD")
+send(peer, packet)
+session.tick(ctx, True)
+sync.before_save(None)
+session.tick(ctx, True)
+assert session.live.paused and session.live.capture.count == 1
+with patch.object(session.live.capture, "commit", side_effect=ValueError("retry")):
+    try:
+        session.control(ctx, "SAVE")
+    except ValueError as exc:
+        assert str(exc) == "retry"
+    else:
+        raise AssertionError("Expected failed save")
+assert session.live.paused and session.live.capture.count == 1
+session.control(ctx, "DISCARD")
+peer.close()
+assert rig.animation_data.action == action and len(bpy.data.actions) == count
+
+# Reject incomplete and reordered ranges with no publication.
+for frames in ([0, 2], [0, 1, 1], [2, 1, 0]):
+    peer = connected()
+    wm.cbb_bake_start, wm.cbb_bake_end = 0, 2
+    session.control(ctx, "BAKE")
+    send(peer, packet)
+    session.tick(ctx, True)
+    peer.recv(4096)
+    send(peer, dict(packet, samples=[dict(packet, frame=i) for i in frames]))
+    session.tick(ctx, True)
+    assert not session.live and "out-of-order" in addon_info.transfer_status
+    assert rig.animation_data.action == action and len(bpy.data.actions) == count
+    peer.close()
+
+peer = connected()
+live = session.live
+peer.close()
+session.tick(ctx, True)
+assert live.retries == 1
+for attempt in (2, 3, 4):
+    live.retry_at = 0
+    with patch.object(live, "connect", side_effect=OSError("busy")):
+        session.tick(ctx, True)
+    if attempt < 4:
+        assert live.retries == attempt and session.live
+assert not session.live and wm.cbb_sync_mode == "MANUAL"
+# A dropped Pull must leave the previous action intact and never replay.
+objects, takes_before, requests = set(bpy.data.objects), len(rig.cbb_takes), len(calls)
+for retry in (False, True):
+    assert bpy.ops.cbb.import_cascadeur_action(
+        "EXEC_DEFAULT", auto_return=False, batch_export=False, show_camera_after=False) == {"RUNNING_MODAL"}
+    op = next(iter(fbx_transfer._active.values()))
+    op.server_socket.run()
+    peer = peers[-1]
+    peer.recv(4096)
+    if retry:
+        path = file_handling.get_export_path()
+        fbx_transfer.export_fbx(path)
+        send(peer, [path])
+    else:
+        peer.close()
+    for _ in range(10):
+        if op.poll_transfer() is None:
+            break
+    peer.close()
+    assert addon_info.operation_completed and set(bpy.data.objects) == objects
+    assert len(calls) == requests + 1 + int(retry)
+    assert len(rig.cbb_takes) == takes_before + int(retry), addon_info.transfer_status
+    assert (rig.animation_data.action != action) == retry
 runtime.SESSION = None
 addon_utils.disable("cascadeur_bridge", default_set=True)
 assert not hasattr(wm, "cbb_sync_mode") and sync.before_save not in bpy.app.handlers.save_pre

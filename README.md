@@ -2,7 +2,7 @@
 
 Cascadeur Blender Link adds a **built-in Cascadeur workspace tab** to Blender and Bforartists on Windows. Choose **+ → Cascadeur** beside your workspace tabs to dock the separately installed Cascadeur editor. Your main workspace stays intact.
 
-**[Download the v2.1.4 installer](https://github.com/Axleonex/Cascadeur-Blender-Link/raw/refs/heads/main/dist/Cascadeur-Blender-Link-2.1.4.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Cascadeur-Blender-Link-Manual.pdf)
+**[Download the v2.4.0 installer](dist/Cascadeur-Blender-Link-2.4.0.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Cascadeur-Blender-Link-Manual.pdf)
 
 ![Blender’s Cascadeur tab showing two stacked views of a character starting a backflip on the left and the docked Cascadeur editor and timeline on the right](docs/images/cascadeur-workspace.png)
 
@@ -10,7 +10,7 @@ Cascadeur Blender Link adds a **built-in Cascadeur workspace tab** to Blender an
 
 ## Get started
 
-1. Install the [add-on ZIP](dist/Cascadeur-Blender-Link-2.1.4.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
+1. Install the [add-on ZIP](dist/Cascadeur-Blender-Link-2.4.0.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
 2. Open Cascadeur once and close it. Enable **Cascadeur Blender Link**, check **Cascadeur executable** and click **Install Connector**. Leave the optional commands folder blank for per-user Windows setup.
 3. Click **+ > Cascadeur** beside the workspace tabs. If Cascadeur was already running during installation, restart it once first.
 4. Follow the [first transfer walkthrough](docs/USER-MANUAL.md#bring-back-your-first-take) with a copy of your character. Save both projects independently.
@@ -33,9 +33,21 @@ For a character already in Cascadeur, choose **Animation**, select the original 
 | --- | --- | --- |
 | Manual | Choose exactly when to send or pull | Pull adds an action and preserves the previous take |
 | Auto Sync | Review your edits as you leave the Cascadeur tab | Each return can add a take, even without edits |
-| Live Sync (experimental) | Preview Cascadeur poses while scrubbing from either app | Preview is temporary. Use Pull to store the take |
+| Live Sync (experimental) | Preview Cascadeur poses while scrubbing from either app | Preview is temporary. Use Pull, Save Take or Bake Range to store motion |
 
 A matching rig is required. The add-on does not retarget different skeletons. The dock follows its host and stays visible when another app gets focus. Switching tabs or minimizing Blender hides only the dock or preview.
+
+## Review and capture
+
+Run **Install Connector** after upgrading and restart Cascadeur. In Manual mode, use **Check Live Rig** before starting Live Sync. The sidebar shows the target, last confirmed frame and time since the last reply. Preview can retry three times on the same scene and rig. A dropped transfer is never automatically replayed.
+
+- **Compare Takes** switches between A and B on the selected rig. Keep the preferred action or cancel to restore the original.
+- **Record** collects confirmed poses. Stop and check gaps before saving. For every frame at matching FPS, use **Bake Range**.
+- With **Blender leads**, use the linked playback and step buttons. With **Cascadeur leads**, control playback in Cascadeur. Pause before switching.
+- **GLB models** can transfer selected geometry and skinning. Keep using FBX for animation.
+- Preview a named Cascadeur camera in the upper view and pair a prop with a static Blender mesh or empty. These previews are temporary.
+
+See [capture and preview instructions](docs/USER-MANUAL.md#compare-record-and-bake-takes) for limits and recovery.
 
 ## Compatibility and limits
 
@@ -45,7 +57,7 @@ A matching rig is required. The add-on does not retarget different skeletons. Th
 
 ## Build and test
 
-The installable package lives in [dist](dist). The [manifest](dist/Cascadeur-Blender-Link-2.1.4.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
+The installable package lives in [dist](dist). The [manifest](dist/Cascadeur-Blender-Link-2.4.0.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
 
 **[PowerShell]** Run from the repository root with Blender on your PATH.
 
@@ -55,6 +67,8 @@ python -m unittest discover -s tests -p "test_*.py"
 blender --background --factory-startup --python-exit-code 1 --python tools/workspace_menu_smoke.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender_smoke.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender_sync_smoke.py
+blender --background --factory-startup --python-exit-code 1 --python tools/recording_smoke.py
+blender --background --factory-startup --python-exit-code 1 --python tools/scene_smoke.py
 blender --factory-startup --python-exit-code 1 --python tools/workspace_tab_smoke.py -- --window-modes
 ```
 

@@ -10,7 +10,7 @@ import tempfile
 PACKAGE = "cascadeur_bridge"
 SOURCE = Path(__file__).resolve().parents[1] / "csc_files" / "externals"
 FILES = ("__init__.py", "client_socket.py", "commons.py", "exchange.py",
-         "live_sync.py", "temp_batch_exporter.py", "temp_exporter.py", "temp_importer.py")
+         "live_sync.py", "scene_channels.py", "temp_batch_exporter.py", "temp_exporter.py", "temp_importer.py")
 
 
 def user_paths():

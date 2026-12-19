@@ -1,4 +1,4 @@
-# Animation verification for 2.1.4
+# Animation verification for 2.4.0
 
 Windows tests used Cascadeur 2026.2.2 with separate local copies of the included
 backflip sample. Each copy contained a 58-bone character and 124 frames at 30 fps.
@@ -8,6 +8,21 @@ The tests used the installed per-user commands with the default port of 48152.
 | --- | --- | --- |
 | Blender 5.2.2 LTS | Live Sync, Send and Pull passed | Live Sync, Send and Pull passed |
 | Bforartists 5.2.0 | Live Sync, Send and Pull passed | Live Sync, Send and Pull passed |
+
+## Coverage of the roadmap
+
+| Capability | Observed result | Boundary |
+| --- | --- | --- |
+| Take history and A/B | Two pulls, comparison, action and slot restoration, rename, save and reopen passed in disposable host scenes. | History follows the receiving armature. |
+| Rig check, connection status and reconnect | A forced preview disconnect reconnected to the same Backflip session. Automated checks rejected a changed session, constrained bones, moving parent and invalid ranges. Three failed reconnect attempts ended in Manual. | Preview only. No automatic replay of an interrupted Send or Pull. |
+| Linked playback and recording | Blender-led playback advanced the linked frame. Recording produced an independent action. Repeated frames replace the previous sample. Tests preserved a stopped buffer on save and a failed commit. | Playback skipped frames. Cascadeur-led updates depend on idle callbacks. Pause in the leading application before switching. |
+| Range bake | Cancel left the existing action intact. Frames 0–123 produced 124 samples at Blender frames 1–124 with offset +1. Sampled position differences were below 0.009 mm. Simulated dropped, repeated and reordered frames produced no take. | Matching FPS and fixed rig space required. Limit of 250,000 bone samples per pass. |
+| GLB models | Blender 5.2.2 sent and reimported a two-bone skinned fixture through Cascadeur. Bounds, hierarchy, weights and material color passed. | Models only. Use FBX for animation. |
+| Camera and prop | Live camera and prop previews connected and restored on both hosts. Replayed real Cascadeur camera and mesh packets from frames 0, 61 and 123. Checked three projected landmarks, the 17.5 mm lens, camera restoration and prop location. Synthetic tests exercised parent transforms, scale, edited components and changed source identities. | Temporary review only. The stock camera uses a 35 mm sensor. Unsupported lens settings raise a warning. |
+
+The 50 unit tests and 55 background checks passed. Each host ran the menu, transfer, sync, capture and scene tests. The builds were Blender 4.0.2, 4.1.1, 4.2.23, 4.3.2, 4.4.3, 4.5.9, 5.0.1, 5.1.2, 5.2.2 and 5.3.0 plus Bforartists 5.2.0. These checks use a simulated sync peer. Only the two hosts in the table above ran the full character test against Cascadeur.
+
+Both UI hosts also passed the workspace tab and window mode tests. On all eleven builds a simulated disconnect during Pull preserved the old action, object set and take count. The next manual Pull succeeded exactly once. An isolated connector upgrade from the 2.1.4 archive detected stale commands, backed them up and retained the custom port and search paths. The test did not replace an existing host preferences file.
 
 ## What was measured
 
@@ -25,7 +40,7 @@ through 5.3, plus Bforartists 5.2.0. Those tests use a simulated peer for sync.
 
 Use a Windows machine with the connector installed. Close other Cascadeur sessions.
 Make a copy of Cascadeur's Backflip_animation.casc sample named LinkBackflip.casc
-under `tests/artifacts/workspace-2.1.4`. Open only the copy, then write its
+under `tests/artifacts/workspace-2.4.0`. Open only the copy, then write its
 Cascadeur process ID as ASCII digits to `pid.txt` beside it. Run the following
 from the repository with Blender on PATH. The test edits the copy in memory and
 closes the factory Blender session. Check the console for `CHARACTER PASS`.
@@ -35,6 +50,20 @@ Use a fresh copy before testing another host. Keep the sample and logs local.
 
 ```powershell
 blender --factory-startup --python-exit-code 1 --python tools/character_smoke.py
+```
+
+Run the same command with `tools/glb_smoke.py` in a fresh session for GLB. To verify camera and prop preview, add the standard Camera(0) to the disposable Backflip scene, keep MeshObject(0) and run `tools/character_smoke.py -- --scene-channels`. Look for `CHARACTER CHANNELS PASS`.
+
+**[PowerShell]** Run the package and background checks from the repository root.
+
+```powershell
+python -B -m unittest discover -s tests -p "test_*.py"
+python -B tools/build_release.py
+foreach ($test in 'workspace_menu_smoke','blender_smoke','blender_sync_smoke','recording_smoke','scene_smoke') {
+    blender --background --factory-startup --python-exit-code 1 --python "tools/$test.py"
+    if ($LASTEXITCODE) { throw "Failed $test" }
+}
+blender --factory-startup --python-exit-code 1 --python tools/workspace_tab_smoke.py -- --window-modes
 ```
 
 ## Known pitfalls

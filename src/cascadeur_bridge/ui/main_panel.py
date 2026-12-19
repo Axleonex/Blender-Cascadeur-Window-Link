@@ -66,6 +66,10 @@ class CBB_PT_parent_panel(PanelBasics, bpy.types.Panel):
         elif runtime.is_workspace(context.workspace):
             for line in textwrap.wrap(runtime.LAST_STATUS, width=38):
                 box.label(text=line)
+        from ..workspace import takes
+        from ..operators import glb_transfer
+        takes.draw(col, context)
+        glb_transfer.draw(col, context)
         if not _ch.is_csc_exe_path_valid:
             col.label(
                 icon="ERROR", text="Set a valid Cascadeur exe path in preferences!"

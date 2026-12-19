@@ -5,6 +5,7 @@ from pathlib import Path
 import stat
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 source = Path(__file__).resolve().parents[1] / "src/cascadeur_bridge"
@@ -38,6 +39,26 @@ class ConnectorTests(unittest.TestCase):
         backups = list(self.root.parent.glob("backup-*/settings.json"))
         self.assertEqual([p.read_bytes() for p in backups], [before])
         connector.check(self.root, 48152, self.settings)
+
+    def test_upgrade_214_keeps_port_and_custom_settings(self):
+        archive = source.parents[1] / "dist/Cascadeur-Blender-Link-2.1.4.zip"
+        self.dest.mkdir(parents=True)
+        prefix = "cascadeur_bridge/csc_files/externals/"
+        with zipfile.ZipFile(archive) as z:
+            for name in z.namelist():
+                if name.startswith(prefix) and name.endswith(".py"):
+                    (self.dest / Path(name).name).write_bytes(z.read(name))
+        old = (self.dest / "live_sync.py").read_bytes()
+        self.original["Python"]["Path"].append(self.root.as_posix())
+        self.settings.write_text(json.dumps(self.original))
+        config = self.settings.read_bytes()
+        (self.dest / "settings.cfg").write_bytes(b"[Addon Settings]\nport = 50801\n\n")
+        with self.assertRaisesRegex(ValueError, "Install Connector"):
+            connector.check(self.root, 50801, self.settings)
+        self.assertFalse(connector.install(self.root, 50801, self.settings))
+        connector.check(self.root, 50801, self.settings)
+        self.assertEqual(self.settings.read_bytes(), config)
+        self.assertEqual([p.read_bytes() for p in self.root.parent.glob("backup-*/live_sync.py")], [old])
 
     def test_partial_install_and_repair(self):
         self.install()

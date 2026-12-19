@@ -1,4 +1,4 @@
-# Cascadeur Blender Link 2.1.4
+# Cascadeur Blender Link 2.4.0
 
 A local GPL-3.0 fork of [Aron Nemeth's Cascadeur Bridge](https://github.com/arcsikex/cascadeur_bridge).
 
@@ -12,7 +12,7 @@ camera. The N sidebar stays closed by default to give Cascadeur more space.
 1. In Blender 4.0 or newer, disable the previous version if enabled.
 2. Open **Edit > Preferences > Add-ons**, choose **Install...** (Blender 4.0/4.1)
    or **Install from Disk** in its menu (newer versions), and select
-   `Cascadeur-Blender-Link-2.1.4.zip`. Enable **Cascadeur Blender Link**.
+   `Cascadeur-Blender-Link-2.4.0.zip`. Enable **Cascadeur Blender Link**.
 3. In its preferences, set the Cascadeur executable. The standard Windows path
    `C:\Program Files\Cascadeur\cascadeur.exe` is detected automatically.
 4. Start Cascadeur once, close it, then click **Install Connector** in preferences.
@@ -148,6 +148,19 @@ Cascadeur project independently.
 
 Live Sync and Send / Pull were exercised on a 58-bone character in Cascadeur
 2026.2.2 at 30 fps. Verify your own rig before production use.
+
+## Take review and capture
+
+Run Check Live Rig in Manual mode. The rig needs a fixed object transform and
+static parents for Live Sync. Pause playback before switching the timeline leader.
+Use the linked buttons when Blender leads. Live preview retries an interrupted
+connection up to three times on the same scene and rig.
+
+Use Record, Stop and Save Take for sampled poses. Gaps can occur during playback.
+Use Bake Range at matching FPS for every frame. Save Take before detaching or
+closing the file. In Manual, Compare Takes lets you switch A/B and Keep or Cancel.
+GLB exchanges models only. Optional named camera and prop previews are temporary
+and excluded from recorded actions. Use FBX to send animation.
 
 ## How the workspace works
 

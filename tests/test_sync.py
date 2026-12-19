@@ -37,6 +37,51 @@ def scene_stub():
 
 
 class LiveTests(unittest.TestCase):
+    def test_bake_batch_is_bounded_and_inclusive(self):
+        scene = scene_stub()
+        for request in ([0, 6], [3, 2], [27, 30], [True, 2]):
+            with self.assertRaises(ValueError):
+                live.response(scene, {"root"}, request, {}, None)
+        scene.set_current_frame.assert_not_called()
+        batch = live.response(scene, {"root"}, [10, 13], {}, None)
+        self.assertEqual([row["frame"] for row in batch["samples"]], [10, 11, 12, 13])
+
+        self.assertEqual(scene.frame, 3)
+        scene.model_viewer().data_viewer().get_data_value.side_effect = RuntimeError("lost")
+        with self.assertRaises(RuntimeError):
+            live.response(scene, {"root"}, [10, 13], {}, None)
+        self.assertEqual(scene.frame, 3)
+
+    def test_session_changes_on_joint_replacement(self):
+        scene = scene_stub()
+        request = {"bones": ["root"], "frame": None}
+        request["resume"] = live.handshake(scene, request)["session"]
+        scene.model_viewer().behaviour_viewer().get_behaviour_owner.return_value = "other"
+        with self.assertRaisesRegex(ValueError, "changed"):
+            live.handshake(scene, request)
+
+    def test_reconnect_requires_existing_scene_and_rig(self):
+        scene = scene_stub()
+        request = {"bones": ["root"], "frame": 9, "resume": "stale-session"}
+        with self.assertRaisesRegex(ValueError, "changed"):
+            live.handshake(scene, request)
+        scene.set_current_frame.assert_not_called()
+        request.pop("resume")
+        result = live.handshake(scene, request)
+        request["resume"] = result["session"]
+        self.assertEqual(live.handshake(scene, request)["session"], result["session"])
+        other = scene_stub()
+        with self.assertRaisesRegex(ValueError, "changed"):
+            live.handshake(other, request)
+        other.set_current_frame.assert_not_called()
+
+    def test_bad_targets_never_seek(self):
+        scene = scene_stub()
+        for names in (["root", "root"], [], [3], [""]):
+            with self.assertRaises(ValueError):
+                live.handshake(scene, {"bones": names, "frame": 4})
+        scene.set_current_frame.assert_not_called()
+
     def test_sample_and_scrub(self):
         scene = scene_stub()
         self.assertEqual(live.sample(scene, {"root"}, None)["frame"], 3)

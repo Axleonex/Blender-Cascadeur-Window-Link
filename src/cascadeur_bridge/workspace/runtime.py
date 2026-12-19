@@ -284,6 +284,8 @@ class DockSession:
 
 def detach():
     global SESSION, LAST_STATUS
+    from . import takes
+    takes.cancel()
     if SESSION:
         from ..operators.fbx_transfer import cancel_all
         SESSION.sync.stop()
@@ -326,6 +328,10 @@ def update():
         return None
     try:
         SESSION.tick()
+        if SESSION.sync.live:
+            for area in bpy.context.screen.areas:
+                if area.type == "VIEW_3D" and area.spaces.active.show_region_ui:
+                    area.tag_redraw()
     except Exception as exc:
         LAST_STATUS = str(exc)
         try:
@@ -369,11 +375,14 @@ def draw_header(self, context):
     if not addon_info.operation_completed:
         row.operator("cbb.cancel_transfer", text="Cancel", icon="CANCEL")
     row.operator("cbb.return_camera", text="Camera", icon="CAMERA_DATA")
+    row.menu("CBB_MT_live_tools", text="Link")
     row.prop(context.space_data, "show_region_ui", text="Settings", icon="PREFERENCES", toggle=True)
     if sys.platform == "win32":
         row.prop(preferences(), "window_mode", expand=True)
     if SESSION and context.window_manager.cbb_sync_mode != "MANUAL":
-        row.prop(context.window_manager, "cbb_sync_mode", text="")
+        mode = row.row(align=True)
+        mode.enabled = not (SESSION.sync.live and SESSION.sync.live.capture)
+        mode.prop(context.window_manager, "cbb_sync_mode", text="")
     if SESSION:
         row.operator("cbb.detach_workspace", text="Detach", icon="WINDOW")
     else:

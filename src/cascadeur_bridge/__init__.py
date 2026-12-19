@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Blender Cascadeur Window Link",
     "author": "Aron Nemeth; LapArt workspace integration",
-    "version": (2, 5, 0),
+    "version": (2, 5, 1),
     # FBX operator availability is checked through registered RNA at runtime.
     "blender": (4, 0, 0),
     "location": "View3D > Sidebar > BlendCas",
@@ -11,17 +11,34 @@ bl_info = {
     "category": "Animation",
 }
 
-if "bpy" not in locals():
-    from . import operators
-    from . import ui
-else:
+import sys
+
+
+def _forget_cached_submodules():
+    # Blender disables the old add-on before reloading it, but child modules
+    # can survive an upgrade, removal, or failed import. Load this version as
+    # a unit so classes and registration code always come from the same ZIP.
+    prefix = __name__ + "."
+    for name, module in tuple(sys.modules.items()):
+        if name.startswith(prefix):
+            child = name[len(prefix):]
+            if globals().get(child) is module:
+                globals().pop(child, None)
+            del sys.modules[name]
+
+
+if globals().get("_loaded_version") != bl_info["version"]:
+    _forget_cached_submodules()
+    from . import operators, ui
+elif "bpy" in locals():
     import importlib
 
     importlib.reload(operators)
     importlib.reload(ui)
 
 import bpy
-import sys
+
+_loaded_version = bl_info["version"]
 
 from .utils import config_handling
 from .utils.csc_handling import get_default_csc_exe_path

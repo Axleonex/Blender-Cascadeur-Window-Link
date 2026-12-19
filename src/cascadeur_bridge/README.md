@@ -1,4 +1,4 @@
-# Blender Cascadeur Window Link 2.5.0
+# Blender Cascadeur Window Link 2.5.1
 
 A local GPL-3.0 fork of [Aron Nemeth's Cascadeur Bridge](https://github.com/arcsikex/cascadeur_bridge).
 
@@ -12,7 +12,7 @@ camera. The N sidebar stays closed by default to give Cascadeur more space.
 1. In Blender 4.0 or newer, disable the previous version if enabled.
 2. Open **Edit > Preferences > Add-ons**, choose **Install...** (Blender 4.0/4.1)
    or **Install from Disk** in its menu (newer versions), and select
-   `Blender-Cascadeur-Window-Link-2.5.0.zip`. Enable **Blender Cascadeur Window Link**.
+   `Blender-Cascadeur-Window-Link-2.5.1.zip`. Enable **Blender Cascadeur Window Link**.
 3. In its preferences, set the Cascadeur executable. The standard Windows path
    `C:\Program Files\Cascadeur\cascadeur.exe` is detected automatically.
 4. Start Cascadeur once, close it, then click **Install Connector** in preferences.

@@ -1,5 +1,18 @@
 # Animation verification
 
+## Add-on installation and upgrades in 2.5.1
+
+Bforartists 5.2.0 reproduced the missing `CBB_OT_select_character` error when
+installing 2.5.0 after 2.4.2 in the same process. The host had replaced the files
+on disk but retained the old FBX module in Python's import cache.
+
+Using isolated profiles, the 2.5.1 ZIP passed fresh installation, replacement
+of 2.5.0, and installation after removing 2.4.2 in the same process. These
+checks ran on Bforartists 5.2.0, Blender 5.2.2 and Blender 4.5.9. Each check
+enabled the add-on, inspected the character transfer operators, and verified
+that disabling and re-enabling worked. Bforartists also enabled 2.5.1 in the
+same process after reproducing the failed 2.5.0 upgrade.
+
 ## Guided character transfers in 2.5.0
 
 Local verification used the installer ZIP with a disposable skinned character.

@@ -1,8 +1,8 @@
 # Blender Cascadeur Window Link
 
-**User manual · Version 2.5.0 · Windows**
+**User manual · Version 2.5.1 · Windows**
 
-[Installer ZIP](../dist/Blender-Cascadeur-Window-Link-2.5.0.zip) · [Print edition](Blender-Cascadeur-Window-Link-Manual.pdf) · [Project home](../README.md)
+[Installer ZIP](../dist/Blender-Cascadeur-Window-Link-2.5.1.zip) · [Print edition](Blender-Cascadeur-Window-Link-Manual.pdf) · [Project home](../README.md)
 
 [Installation](#install-blender-cascadeur-window-link) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Capture](#compare-record-and-bake-takes) · [Troubleshooting](#resolve-common-problems)
 
@@ -18,7 +18,7 @@ The workspace and transfer tests covered Blender **4.0 through 4.5**, **5.0 thro
 
 ### Set up both applications
 
-1. Download **Blender-Cascadeur-Window-Link-2.5.0.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
+1. Download **Blender-Cascadeur-Window-Link-2.5.1.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
 2. In Blender, open **Edit > Preferences > Add-ons**. Disable any previous version first. Choose **Install** in Blender 4.0 or 4.1, or **Install from Disk** in the menu on newer versions. Select the ZIP and enable the add-on.
 3. Expand the add-on preferences. Check **Cascadeur executable**. The default Windows location is `C:\Program Files\Cascadeur\cascadeur.exe`. Browse to the file if you use another installation.
 4. Open Cascadeur once and close it. Leave **Cascadeur commands folder** blank and click **Install Connector** in the add-on preferences. Windows setup installs for your account. Restart Cascadeur if it was open.
@@ -143,6 +143,6 @@ Switch to Manual to restore the pose. Check bone names, axes, constraints, frame
 
 ### Upgrade or remove the add-on
 
-Save both projects and detach. Disable the old add-on, install the new ZIP and run **Install Connector** again. Removing the add-on leaves the connector in place. See the packaged README for removal steps.
+Save both projects and detach. Disable the old add-on, install the new ZIP and run **Install Connector** again. If you see a missing operator after upgrading, restart the host before enabling. Removing the add-on leaves the connector in place.
 
 > **Support** — Report the host version, Cascadeur build, add-on version, sync mode and exact status message. Reproduce with a small test rig before sharing any project files.

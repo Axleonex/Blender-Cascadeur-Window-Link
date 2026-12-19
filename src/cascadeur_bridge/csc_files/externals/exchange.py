@@ -75,6 +75,24 @@ def _glb_model(message, exporting):
         raise RuntimeError("Cascadeur did not write a GLB model. Check export access or use FBX.")
 
 
+def _character(presenter, names):
+    """Match the actual scene wrapper and unique native joint IDs across commands."""
+    from .live_sync import targets, _identity
+    if not presenter or not isinstance(names, list) or not names or not all(
+            isinstance(name, str) and name for name in names):
+        raise ValueError("Missing character or scene. Send Character again.")
+    domain = presenter.domain_scene()
+    _, _, _, ids = targets(domain, set(names))
+    return {"session": _identity(domain, ids), "scene": presenter.name(), "joints": sorted(ids)}
+
+
+def _verify(manager, request):
+    identity = _character(manager.current_scene(), request["joints"])
+    if not request.get("session") or identity["session"] != request["session"]:
+        raise ValueError("Cascadeur scene or joints changed. Return to the sent character.")
+    return identity
+
+
 def export_scenes(scene, batch=False):
     client = None
     try:
@@ -91,6 +109,11 @@ def export_scenes(scene, batch=False):
         scenes = list(manager.scenes()) if batch else [manager.current_scene()]
         if not scenes:
             raise ValueError("Open a Cascadeur scene before exporting.")
+        paired = "joints" in settings
+        if paired:
+            if batch or method != "export_all_objects":
+                raise ValueError("Pull Take requires a single complete scene.")
+            _verify(manager, settings)
         paths = []
         for presenter in scenes:
             loader = _loader(presenter)
@@ -100,7 +123,17 @@ def export_scenes(scene, batch=False):
             if not os.path.isfile(path) or os.path.getsize(path) == 0:
                 raise RuntimeError("Cascadeur did not write an FBX file. Check the export license and scene.")
             paths.append(path)
-        client.send_message(paths)
+        if paired:
+            try:
+                identity = _verify(manager, settings)
+                client.send_message(dict(identity, files=paths))
+            except Exception:
+                for path in paths:
+                    if os.path.isfile(path):
+                        os.remove(path)
+                raise
+        else:
+            client.send_message(paths)
     except Exception as exc:
         _error(scene, client, exc)
     finally:
@@ -125,9 +158,34 @@ def import_scene(scene):
         if (os.path.commonpath([path, root]) != root or not path.lower().endswith(".fbx")
                 or not os.path.isfile(path)):
             raise ValueError("Blender returned an invalid bridge FBX file.")
-        presenter = csc.app.get_application().get_scene_manager().current_scene()
+        manager = csc.app.get_application().get_scene_manager()
+        presenter = manager.current_scene()
+        if not presenter:
+            raise ValueError("Open a scene in Cascadeur first.")
+        paired = "joints" in message
+        if paired:
+            if method != "import_model":
+                raise ValueError("Send Character requires Model import.")
+            domain = presenter.domain_scene()
+            model = domain.model_viewer()
+            viewer = model.behaviour_viewer()
+            names = set(message["joints"])
+            if any(model.get_object_name(viewer.get_behaviour_owner(j)) in names
+                   for j in viewer.get_behaviours("Joint")):
+                raise ValueError("Matching joints already exist. Open an empty scene or send Animation.")
         getattr(_loader(presenter), method)(path)
-        client.send_message("SUCCESS")
+        if paired and not message.get("one_way"):
+            try:
+                current = manager.current_scene()
+                if current.domain_scene() is not domain:
+                    raise ValueError("Import destination changed.")
+                result = _character(current, message["joints"])
+            except (AttributeError, RuntimeError, ValueError, TypeError):
+                # Import was already dispatched. Never suggest an automatic retry.
+                result = "SUCCESS"
+            client.send_message(result)
+        else:
+            client.send_message("SUCCESS")
     except Exception as exc:
         _error(scene, client, exc)
     finally:

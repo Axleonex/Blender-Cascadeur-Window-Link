@@ -392,7 +392,7 @@ class CBB_PG_fbx_settings(bpy.types.PropertyGroup):
         name="Cascadeur Import Method",
         items=(
             ("add_model", "Add Model", ""),
-            ("add_model_to_selected", "Add Model to Selected", ""),
+            ("add_model_to_selected", "Add Model to Selected", "Attach meshes to selected joints in Cascadeur. Does not replace existing meshes"),
             ("import_animation", "Animation", ""),
             ("import_animation_to_selected_frames", "Animation - selected frames", ""),
             ("import_animation_to_selected_objects", "Animation - selected joints", ""),

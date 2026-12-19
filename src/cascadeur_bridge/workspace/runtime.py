@@ -284,7 +284,8 @@ class DockSession:
 
 def detach():
     global SESSION, LAST_STATUS
-    from . import takes
+    from . import takes, character_transfer
+    character_transfer.clear()
     takes.cancel()
     if SESSION:
         from ..operators.fbx_transfer import cancel_all

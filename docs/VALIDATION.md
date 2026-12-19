@@ -1,4 +1,33 @@
-# Animation verification for 2.4.0
+# Animation verification
+
+## Guided character transfers in 2.5.0
+
+Local verification used the installer ZIP with a disposable skinned character.
+The 60 unit tests cover offline logic and simulated connector requests. Six
+background scripts passed on each of 11 Windows builds, for 66 checks total.
+
+| Host | Builds |
+| --- | --- |
+| Blender 4.x | 4.0.2, 4.1.1, 4.2.23, 4.3.2, 4.4.3, 4.5.9 |
+| Blender 5.x | 5.0.1, 5.1.2, 5.2.2, 5.3.0 |
+| Bforartists | 5.2.0 |
+
+- Real FBX export kept the non-deforming parent of a deforming joint and dropped an independent control. An influence using the dropped control blocked the send. Unrelated groups did not block it.
+- Two takes returned to the original rig. Across eight frames the largest absolute difference in any root or hip pose matrix entry was below 0.00000017. The fixture includes translation and rotation. This measures Blender FBX round trips, not Cascadeur accuracy.
+- The tests rejected changed scenes, duplicate joints, unsupported constraints and a changed active rig. A simulated history failure restored the original action and slot. Detach cleared the pairing. Tests exercised both the legacy success reply and the new scene and joint identity response.
+- On Blender 5.2.2 and Bforartists 5.2.0 the UI test drew ready and blocked states at 100% and 150% scale. It used a disposable Windows test window for Docked and Desktop + Preview. The sidebar measured 280 and 420 pixels in Blender and 220 and 330 in Bforartists.
+
+**Pending live verification.** The new pairing protocol has only been exercised
+with simulated Cascadeur responses. The 2.4.0 live results below are historical.
+Before publishing, reinstall the connector, restart Cascadeur and repeat the
+[guided workflow](USER-MANUAL.md#bring-back-your-first-take) with a disposable
+character in both window modes. Verify that a different scene with identical
+joint names is rejected. Repeat with the sample character and an independent
+control. Check the root, hips, hands and feet against a manual FBX reference.
+Repeat on Bforartists with BoneCraft enabled and test the recovery path with
+a first-time user. Use separate imports when direct return is unavailable.
+
+## Live animation verification for 2.4.0
 
 Windows tests used Cascadeur 2026.2.2 with separate local copies of the included
 backflip sample. Each copy contained a 58-bone character and 124 frames at 30 fps.
@@ -40,7 +69,7 @@ through 5.3, plus Bforartists 5.2.0. Those tests use a simulated peer for sync.
 
 Use a Windows machine with the connector installed. Close other Cascadeur sessions.
 Make a copy of Cascadeur's Backflip_animation.casc sample named LinkBackflip.casc
-under `tests/artifacts/workspace-2.4.0`. Open only the copy, then write its
+under `tests/artifacts/workspace-VERSION` (use the installed package version). Open only the copy, then write its
 Cascadeur process ID as ASCII digits to `pid.txt` beside it. Run the following
 from the repository with Blender on PATH. The test edits the copy in memory and
 closes the factory Blender session. Check the console for `CHARACTER PASS`.
@@ -59,11 +88,12 @@ Run the same command with `tools/glb_smoke.py` in a fresh session for GLB. To ve
 ```powershell
 python -B -m unittest discover -s tests -p "test_*.py"
 python -B tools/build_release.py
-foreach ($test in 'workspace_menu_smoke','blender_smoke','blender_sync_smoke','recording_smoke','scene_smoke') {
+foreach ($test in 'workspace_menu_smoke','blender_smoke','blender_sync_smoke','recording_smoke','scene_smoke','character_transfer_smoke') {
     blender --background --factory-startup --python-exit-code 1 --python "tools/$test.py"
     if ($LASTEXITCODE) { throw "Failed $test" }
 }
-blender --factory-startup --python-exit-code 1 --python tools/workspace_tab_smoke.py -- --window-modes
+blender --factory-startup --python-exit-code 1 --python tools/workspace_tab_smoke.py -- --window-modes --character-panel
+blender --factory-startup --python-exit-code 1 --python tools/workspace_tab_smoke.py -- --window-modes --character-panel --large
 ```
 
 ## Known pitfalls

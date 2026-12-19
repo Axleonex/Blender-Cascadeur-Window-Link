@@ -20,5 +20,9 @@ classes = [
     addon_properties.CBB_OT_save_fbx_settings,
     addon_properties.CBB_OT_reset_fbx_settings,
     addon_properties.CBB_OT_save_port_number,
+    fbx_transfer.CBB_OT_select_character,
+    fbx_transfer.CBB_OT_check_character,
+    fbx_transfer.CBB_OT_send_character,
+    fbx_transfer.CBB_OT_pull_take,
     fbx_transfer.CBB_OT_cancel_transfer,
 ] + workspace_ops.classes

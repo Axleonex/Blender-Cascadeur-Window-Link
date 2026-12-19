@@ -9,7 +9,7 @@ from .addon_properties import get_csc_export_settings
 from ..utils import file_handling
 from ..utils.server_socket import ServerSocket
 from ..utils.csc_handling import CascadeurHandler
-from ..workspace import takes
+from ..workspace import takes, character_transfer as character
 
 _active = {}
 
@@ -22,12 +22,13 @@ def _operator_exists(operator):
         return False
 
 
-def _import_fbx(file_path):
-    p = bpy.context.scene.cbb_fbx_settings
+def _import_fbx(file_path, p=None, animation=None):
+    if p is None:
+        p = bpy.context.scene.cbb_fbx_settings
     before = set(bpy.data.objects)
     common = dict(filepath=file_path, global_scale=p.cbb_import_global_scale,
-                  use_anim=p.cbb_import_use_anim, anim_offset=p.cbb_import_anim_offset,
-                  ignore_leaf_bones=p.cbb_import_ignore_leaf_bones)
+                  use_anim=p.cbb_import_use_anim if animation is None else animation, anim_offset=p.cbb_import_anim_offset,
+                  ignore_leaf_bones=p.cbb_import_ignore_leaf_bones if animation is None else False)
     # Preserve the orientation settings supported by the original bridge. Probe
     # registered RNA rather than guessing importer availability from a version.
     if _operator_exists(bpy.ops.import_scene.fbx):
@@ -91,19 +92,19 @@ def import_fbx(file_path):
         scene.render.fps, scene.render.fps_base = fps, base
 
 
-def export_fbx(file_path):
+def export_fbx(file_path, character=False):
     p = bpy.context.scene.cbb_fbx_settings
     result = bpy.ops.export_scene.fbx(
-        filepath=file_path, use_selection=p.cbb_export_use_selection,
-        object_types=p.cbb_export_object_types, global_scale=p.cbb_export_global_scale,
+        filepath=file_path, use_selection=True if character else p.cbb_export_use_selection,
+        object_types={"ARMATURE", "MESH"} if character else p.cbb_export_object_types, global_scale=p.cbb_export_global_scale,
         axis_forward=p.cbb_export_axis_forward, axis_up=p.cbb_export_axis_up,
         bake_space_transform=p.cbb_export_apply_transform,
         primary_bone_axis=p.cbb_export_primary_bone_axis,
         secondary_bone_axis=p.cbb_export_secondary_bone_axis,
         use_armature_deform_only=p.cbb_export_deform_only,
-        add_leaf_bones=p.cbb_export_leaf_bones, bake_anim=p.cbb_export_bake_anim,
-        bake_anim_use_nla_strips=p.cbb_export_use_nla_strips,
-        bake_anim_use_all_actions=p.cbb_export_use_all_actions)
+        add_leaf_bones=False if character else p.cbb_export_leaf_bones, bake_anim=False if character else p.cbb_export_bake_anim,
+        bake_anim_use_nla_strips=False if character else p.cbb_export_use_nla_strips,
+        bake_anim_use_all_actions=False if character else p.cbb_export_use_all_actions)
     if result != {"FINISHED"}:
         raise RuntimeError("Blender did not finish exporting the FBX file.")
 
@@ -280,12 +281,17 @@ class OperatorBaseClass(bpy.types.Operator):
             self._final_result = {"FINISHED"}
             self.finish(bpy.context)
             self.report({"INFO"}, "Cascadeur transfer finished.")
-            addon_info.transfer_status = "Transfer finished"
+            addon_info.transfer_status = getattr(self, "_message", None) or "Transfer finished"
             return None
         except Exception as exc:
+            message = str(exc)
+            if self._request and "import_method" in self._request and isinstance(exc, (ConnectionError, TimeoutError)):
+                message += " Check Cascadeur before sending again."
+            if hasattr(self, "failed"):
+                self.failed(message)
             self.finish(bpy.context)
-            self.report({"ERROR"}, str(exc))
-            addon_info.transfer_status = str(exc)
+            self.report({"ERROR"}, message)
+            addon_info.transfer_status = message
             return None
         finally:
             self._in_tick = False
@@ -328,11 +334,17 @@ class CBB_OT_import_cascadeur_fbx(OperatorBaseClass):
     bl_options = {"UNDO"}
     batch_export: bpy.props.BoolProperty(name="All open scenes", default=False)
 
+    full_scene: bpy.props.BoolProperty(name="Import full scene", default=False, options={"SKIP_SAVE"},
+                                       description="Import a separate scene copy with all objects")
+
     def execute(self, context):
         try:
             self.start_operator(context)
             command = "temp_batch_exporter" if self.batch_export else "temp_exporter"
-            return self.begin(context, get_csc_export_settings(), command)
+            settings = get_csc_export_settings()
+            if getattr(self, "full_scene", False):
+                settings.update(export_method="export_all_objects", selected_interval=False)
+            return self.begin(context, settings, command)
         except Exception as exc:
             self.finish(context)
             self.report({"ERROR"}, str(exc))
@@ -434,6 +446,204 @@ class CBB_OT_import_action_to_selected(OperatorBaseClass):
             context.view_layer.objects.active = self.ao
             if mode != "OBJECT":
                 bpy.ops.object.mode_set(mode=mode)
+
+
+def _manual(context):
+    if context.window_manager.cbb_sync_mode != "MANUAL":
+        raise ValueError("Choose Manual in Animation Sync first.")
+    if context.screen and context.screen.is_animation_playing:
+        raise ValueError("Pause playback first.")
+
+
+def _remove_stage(path):
+    if path:
+        try:
+            Path(path).unlink(missing_ok=True)
+        except OSError as exc:
+            print("BlendCas temporary FBX cleanup:", exc)
+
+
+class CBB_OT_select_character(bpy.types.Operator):
+    """Make the only visible armature active, keeping selected meshes"""
+    bl_idname = "cbb.select_character"
+    bl_label = "Select Rig"
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == "OBJECT" and addon_info.operation_completed and not takes.active()
+
+    def execute(self, context):
+        rigs = [obj for obj in context.selectable_objects if obj.type == "ARMATURE"]
+        if len(rigs) != 1 or context.mode != "OBJECT":
+            self.report({"WARNING"}, "Select the desired armature last in Object Mode.")
+            return {"CANCELLED"}
+        rigs[0].select_set(True)
+        context.view_layer.objects.active = rigs[0]
+        return {"FINISHED"}
+
+
+class CharacterOperator(OperatorBaseClass):
+    _path = None
+    _check = None
+    _message = None
+
+    @classmethod
+    def poll(cls, context):
+        if not super().poll(context):
+            return False
+        try:
+            _manual(context)
+        except ValueError as exc:
+            cls.poll_message_set(str(exc))
+            return False
+        return True
+
+    def finish(self, context):
+        _remove_stage(self._path)
+        self._path = None
+        super().finish(context)
+
+
+class CBB_OT_check_character(CharacterOperator):
+    """Check the selected rig and meshes using a temporary FBX without contacting Cascadeur"""
+    bl_idname = "cbb.check_character"
+    bl_label = "Check Character"
+
+    def execute(self, context):
+        path = file_handling.get_export_path()
+        try:
+            check = character.inspect(context, path)
+            previous = character.active(context)
+            if (previous and previous.token and previous.original == check.original
+                    and previous.exported == check.exported and previous.options == check.options
+                    and previous.world == check.world and not check.problem):
+                check.token, check.destination = previous.token, previous.destination
+            character.last = check
+            addon_info.transfer_status = "Ready"
+            self.report({"WARNING"} if check.problem else {"INFO"}, check.problem or "Character checked.")
+            return {"FINISHED"}
+        except Exception as exc:
+            character.clear()
+            addon_info.transfer_status = str(exc)
+            self.report({"WARNING"}, str(exc))
+            return {"CANCELLED"}
+        finally:
+            _remove_stage(path)
+
+
+class CBB_OT_send_character(CharacterOperator):
+    """Check and send only the selected rig and bound meshes as a model to the active Cascadeur scene"""
+    bl_idname = "cbb.send_character"
+    bl_label = "Send Character"
+    one_way: bpy.props.BoolProperty(name="Send for Cascadeur Only", default=False,
+                                    options={"SKIP_SAVE"}, description="Send without direct return")
+
+    @classmethod
+    def description(cls, context, properties):
+        if properties.one_way:
+            return "Send the model without direct animation return. Use Import Scene for a separate copy"
+        return cls.__doc__
+
+    def execute(self, context):
+        try:
+            self._path = file_handling.get_export_path()
+            check = self._check = character.inspect(context, self._path)
+            if self.one_way and not check.problem:
+                raise ValueError("Rig now supports direct return. Check Character again.")
+            if check.problem and not self.one_way:
+                character.last = check
+                raise ValueError(check.problem + " Direct return unavailable.")
+            self.start_operator(context)
+            character.clear()
+            request = {"file_path": self._path, "import_method": "import_model",
+                       "joints": sorted(check.exported), "one_way": self.one_way}
+            return self.begin(context, request, "temp_importer")
+        except Exception as exc:
+            self.finish(context)
+            addon_info.transfer_status = str(exc)
+            self.report({"WARNING"}, str(exc))
+            return {"CANCELLED"}
+
+    def consume(self, context, response):
+        check = self._check
+        if not check.current(context):
+            raise ValueError("Target changed. Check Cascadeur before sending again.")
+        check.validate(context)
+        character.last = check
+        if self.one_way and response == "SUCCESS":
+            check.notice = "Sent for Cascadeur only."
+            check.recovery = True
+        elif (not self.one_way and isinstance(response, dict) and
+              isinstance(response.get("session"), str) and response["session"] and
+              response.get("joints") == sorted(check.exported)):
+            check.token = response["session"]
+            check.destination = str(response.get("scene") or "Verified scene")
+            check.notice = "Sent. Ready to pull a take."
+        else:
+            check.notice = "Unverified transfer. Check Cascadeur before sending again."
+            check.recovery = True
+        self._message = check.notice
+
+
+class CBB_OT_pull_take(CharacterOperator):
+    """Apply a new take to the original rig only after verifying the sent character"""
+    bl_idname = "cbb.pull_take"
+    bl_label = "Pull Take"
+    bl_options = {"UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        if not super().poll(context):
+            return False
+        check = character.active(context)
+        if not check or not check.token:
+            cls.poll_message_set("Send Character and select the original rig first.")
+            return False
+        return True
+
+    def execute(self, context):
+        try:
+            check = self._check = character.active(context)
+            check.validate(context)
+            self._binding = takes._binding(check.rig)
+            issue = character.unsafe(check.rig, check.exported)
+            if issue:
+                raise ValueError(issue)
+            request = dict(get_csc_export_settings(), session=check.token,
+                           joints=sorted(check.exported), export_method="export_all_objects",
+                           bake_animation=True, selected_interval=False)
+            self.start_operator(context)
+            return self.begin(context, request, "temp_exporter")
+        except Exception as exc:
+            self.finish(context)
+            self.failed(str(exc))
+            self.report({"WARNING"}, str(exc))
+            return {"CANCELLED"}
+
+    def failed(self, message):
+        if self._check:
+            self._check.notice = message
+            self._check.recovery = True
+
+    def consume(self, context, response):
+        check = self._check
+        if not isinstance(response, dict):
+            raise ValueError("Unverified reply. Update the Cascadeur connector.")
+        files = CBB_OT_import_cascadeur_fbx.transfer_files(response.get("files"))
+        if len(files) != 1:
+            raise ValueError("Expected one scene.")
+        self._path = files[0]
+        _manual(context)
+        if character.active(context) is not check or not character.same_transfer_target(
+                (check.token, sorted(check.exported)), (response.get("session"), response.get("joints"))):
+            raise ValueError("The scene, rig or joints changed. No take applied.")
+        if takes._binding(check.rig) != self._binding:
+            raise ValueError("The active action changed. Pull again to confirm the target.")
+        character.apply_return(context, check, self._path)
+        check.destination = str(response.get("scene") or check.destination)
+        self._message = check.notice
+        if len(check.rig.cbb_takes) > 1:
+            context.window_manager.cbb_show_takes = True
 
 
 class CBB_OT_cancel_transfer(bpy.types.Operator):

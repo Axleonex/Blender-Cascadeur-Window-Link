@@ -1,4 +1,4 @@
-# Blender Cascadeur Window Link 2.4.2
+# Blender Cascadeur Window Link 2.5.0
 
 A local GPL-3.0 fork of [Aron Nemeth's Cascadeur Bridge](https://github.com/arcsikex/cascadeur_bridge).
 
@@ -12,14 +12,14 @@ camera. The N sidebar stays closed by default to give Cascadeur more space.
 1. In Blender 4.0 or newer, disable the previous version if enabled.
 2. Open **Edit > Preferences > Add-ons**, choose **Install...** (Blender 4.0/4.1)
    or **Install from Disk** in its menu (newer versions), and select
-   `Blender-Cascadeur-Window-Link-2.4.2.zip`. Enable **Blender Cascadeur Window Link**.
+   `Blender-Cascadeur-Window-Link-2.5.0.zip`. Enable **Blender Cascadeur Window Link**.
 3. In its preferences, set the Cascadeur executable. The standard Windows path
    `C:\Program Files\Cascadeur\cascadeur.exe` is detected automatically.
 4. Start Cascadeur once, close it, then click **Install Connector** in preferences.
    On Windows leave the commands folder blank for per-user setup.
 5. Click **+** beside Blender's workspace tabs, then click **Cascadeur** at the
    bottom of the regular menu. This immediately creates/reopens the workspace
-   and starts or attaches Cascadeur. **N > BlendCas > Open Cascadeur Workspace**
+   and starts or attaches Cascadeur. **N > BlendCas > Cascadeur Workspace > Open Workspace**
    provides the same action.
 
 The regular Blender workspace categories remain available. No Cascadeur submenu
@@ -50,6 +50,16 @@ the active `python/commands` directory. This overrides per-user setup. Select
 To undo per-user setup, close Cascadeur and remove the `CascadeurBlenderLink\python` entry from
 `Python.Path` in `%LOCALAPPDATA%\Nekki Limited\Cascadeur\settings.json`.
 The command package lives in the CascadeurBlenderLink folder under `python\cascadeur_bridge`.
+
+## Send a character and review a take
+
+After updating, run **Install Connector** again and restart Cascadeur. Use a copy of your project and an empty Cascadeur scene. Choose **Manual** in **BlendCas > Animation Sync**.
+
+1. In Object Mode, select the bound meshes and select their armature last. Open **Character > Details > Check Character** to inspect a temporary FBX locally. **Send Character** also runs this check.
+2. Click **Send Character** once. Only the selected rig and meshes are sent. Wait for the destination name, then animate in Cascadeur.
+3. Keep the original rig active. Click **Pull Take** to add a new action. After a second pull, use **Compare Takes** to switch between A and B. **Cancel** restores the action active before comparison.
+
+Direct return needs a verified scene and compatible joint transforms. If constraints, drivers or a changed skeleton block it, use **Import Scene** for a separate copy. **Send for Cascadeur Only** (**Send One Way** in a narrow sidebar) explicitly skips direct return. Detaching or reloading clears the pairing. **Transfer Options** contains the independent manual FBX, batch and GLB commands. The header **Send** and **Pull** use those manual settings.
 
 ## Choose where to edit
 
@@ -100,9 +110,9 @@ For changing poses in the two Blender views, use Pull or enable Live Sync.
   tool settings strip also start hidden in this workspace.
 - If Cascadeur has focus, click **Settings** in Blender's header to toggle the
   sidebar; pressing N inside Cascadeur belongs to Cascadeur's own shortcuts.
-- **Pull Action & View Camera** applies animation to the selected Blender armature
+- **Pull & Camera** applies animation to the selected Blender armature
   and returns to the previous workspace in camera view.
-- **Back to Blender Camera** returns without transferring. In Blender, the same
+- **Blender Camera** returns without transferring. In Blender, the same
   action is available with **Ctrl+Shift+F10**. Cascadeur keeps its own shortcuts
   while its interface has focus; this is not a system-wide hotkey.
 - **Detach** restores Cascadeur's ordinary desktop window and leaves its scene open.
@@ -123,7 +133,7 @@ can produce fractional key times; the original animation is not overwritten.
 
 Run **Install Connector** after upgrading and restart Cascadeur.
 Select the matching Blender armature in Object Mode. Attach the
-Cascadeur window and choose **Settings > Cascadeur Workspace > Sync**. The choice
+Cascadeur window and choose **BlendCas > Animation Sync**. The choice
 lasts for the current attachment. Use **N > BlendCas** in other 3D views.
 
 | Mode | What happens |

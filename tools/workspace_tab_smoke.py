@@ -153,6 +153,49 @@ def window_modes(tab):
         u.DestroyWindow(hwnd)
 
 
+def character_panel(host):
+    """Draw the real sidebar on a disposable character. No editor launch."""
+    from cascadeur_bridge.workspace import character_transfer
+    with bpy.context.temp_override(window=window, area=host):
+        bpy.ops.object.armature_add()
+        rig = bpy.context.object
+        bpy.ops.mesh.primitive_cube_add()
+        mesh = bpy.context.object
+        mesh.modifiers.new("Skin", "ARMATURE").object = rig
+        mesh.parent = rig
+        mesh.vertex_groups.new(name="Bone").add(list(range(8)), 1, 'REPLACE')
+        rig.select_set(True)
+        bpy.context.view_layer.objects.active = rig
+        assert bpy.ops.cbb.check_character() == {"FINISHED"}
+        assert not character_transfer.last.problem
+        host.spaces.active.show_region_ui = True
+    yield 0.6
+    region = next(r for r in host.regions if r.type == "UI")
+    with bpy.context.temp_override(window=window, area=host, region=region):
+        region.active_panel_category = "BlendCas"
+    yield 0.6
+    if "--large" in sys.argv:
+        bpy.context.preferences.view.ui_scale = 1.5
+        yield 0.8
+    for state in ("ready", "blocked"):
+        with bpy.context.temp_override(window=window, area=host, region=region):
+            assert region.active_panel_category == "BlendCas"
+            if state == "blocked":
+                rig.pose.bones[0].constraints.new("LIMIT_LOCATION")
+                assert bpy.ops.cbb.check_character() == {"FINISHED"}
+                assert "Constraints" in character_transfer.last.problem
+            region.tag_redraw()
+        yield 0.5
+        with bpy.context.temp_override(window=window):
+            bpy.ops.screen.screenshot(filepath=str(output / ("character-" + state + ("-large" if "--large" in sys.argv else "") + ".png")))
+        print("CBB_PANEL", state, region.width, bpy.context.preferences.system.ui_scale, flush=True)
+    wm = bpy.context.window_manager
+    wm.cbb_show_options = wm.cbb_show_sync = wm.cbb_show_takes = wm.cbb_show_details = True
+    region.tag_redraw()
+    yield 0.5
+    print("CBB_PANEL_PASS", flush=True)
+
+
 def checks():
     initial = layout()
     if "--existing-layout" in sys.argv:
@@ -259,6 +302,8 @@ def checks():
     assert abs(lower.spaces.active.region_3d.view_distance - 7.25) < 0.001
     if "--window-modes" in sys.argv:
         yield from window_modes(tab)
+    if "--character-panel" in sys.argv:
+        yield from character_panel(host)
     print("CBB_TAB_PASS", original.name, tab.name, scene.name, flush=True)
 
 

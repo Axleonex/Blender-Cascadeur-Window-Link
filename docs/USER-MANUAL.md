@@ -1,8 +1,8 @@
 # Blender Cascadeur Window Link
 
-**User manual · Version 2.4.2 · Windows**
+**User manual · Version 2.5.0 · Windows**
 
-[Installer ZIP](../dist/Blender-Cascadeur-Window-Link-2.4.2.zip) · [Print edition](Blender-Cascadeur-Window-Link-Manual.pdf) · [Project home](../README.md)
+[Installer ZIP](../dist/Blender-Cascadeur-Window-Link-2.5.0.zip) · [Print edition](Blender-Cascadeur-Window-Link-Manual.pdf) · [Project home](../README.md)
 
 [Installation](#install-blender-cascadeur-window-link) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Capture](#compare-record-and-bake-takes) · [Troubleshooting](#resolve-common-problems)
 
@@ -18,7 +18,7 @@ The workspace and transfer tests covered Blender **4.0 through 4.5**, **5.0 thro
 
 ### Set up both applications
 
-1. Download **Blender-Cascadeur-Window-Link-2.4.2.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
+1. Download **Blender-Cascadeur-Window-Link-2.5.0.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
 2. In Blender, open **Edit > Preferences > Add-ons**. Disable any previous version first. Choose **Install** in Blender 4.0 or 4.1, or **Install from Disk** in the menu on newer versions. Select the ZIP and enable the add-on.
 3. Expand the add-on preferences. Check **Cascadeur executable**. The default Windows location is `C:\Program Files\Cascadeur\cascadeur.exe`. Browse to the file if you use another installation.
 4. Open Cascadeur once and close it. Leave **Cascadeur commands folder** blank and click **Install Connector** in the add-on preferences. Windows setup installs for your account. Restart Cascadeur if it was open.
@@ -32,25 +32,24 @@ In the Cascadeur tab header, choose **Docked** to edit inside Blender or **Deskt
 
 ## Bring back your first take
 
-Try a short motion in a copy of your project. Start in **Manual** mode with a single character, a skinned mesh and its armature. Use the same frame rate in both applications for this exercise.
+Use a project copy. After upgrading, run **Install Connector** again and restart Cascadeur. Choose **Manual** under **BlendCas > Animation Sync**.
 
-### Send the character
+### Check and send
 
-1. In Blender Object Mode, select the mesh and its armature. Select the armature last so it is active. In **Settings > Blender Export Settings**, turn on **Selected Objects** to keep unrelated objects out of the FBX.
-2. Open a disposable scene in Cascadeur. In the **Blender > Cascadeur** section of the **BlendCas** sidebar, choose **Model** for the first transfer. Click **Send** once and wait for the character to appear.
-3. Animate a clear change, such as a raised arm over 24 frames. Scrub in Cascadeur to confirm the movement. Save the Cascadeur scene.
+1. In Object Mode, select the bound meshes and their armature last. Open **Character > Details > Check Character**. This checks a temporary FBX locally, including the joints that survived export.
+2. Open an empty scene in Cascadeur. Click **Send Character** once. It checks again and sends just the selected model. Wait for the scene name. If the reply times out, check Cascadeur before retrying.
+3. Animate a clear change in Cascadeur, such as raising one arm over 24 frames. Save the Cascadeur scene.
 
-### Apply an action in Blender
+### Return and compare
 
-4. In Blender, make the original armature active again. Under **Cascadeur > Blender**, choose **Export All Objects** for this single-character test. Check that **Blender Import Settings > Import Animation** is enabled.
-5. Click **Pull**. The add-on assigns the new action to the matching armature. To review through your scene camera instead, use **Pull & Camera**.
-6. Scrub through the motion. Open **Compare Takes** in the sidebar after pulling a second action. The add-on keeps previous takes on this rig.
+4. Keep the original rig active in Blender. Click **Pull Take** to add the animation as a new action on that rig. The bridge checks scene identity, joint names, parents and the rest pose.
+5. Pull again after another edit. Open **Compare Takes** and switch between A and B. **Cancel** restores the action active before comparison. Save the Blender file to keep your takes.
 
-### Keep only the intended take
+### When direct return is unavailable
 
-Leave **NLA Strips** and **All Actions** off for a single take. To update a character already in Cascadeur, choose **Animation**, select only the armature and click **Send**. Sending the whole scene again can duplicate object names and block export. Save both files separately.
+If a weighted joint is missing, check **Only Deform Bones** and repeat the check. Constrained rigs, drivers and incompatible transforms can prevent direct return. **Send for Cascadeur Only** (**Send One Way** in a narrow sidebar) sends the model without pairing. **Import Scene** brings the result back separately.
 
-> **Check the result** — The original rig should move without a second character appearing. Pull requires a unique matching animated skeleton. A different skeleton needs retargeting first.
+> **Session limits** — Detaching or reopening clears the pairing. Use **Transfer Options** for existing projects, manual FBX transfers, batches and GLB. Header Send and Pull use the manual settings.
 
 ## Work in the Cascadeur tab
 
@@ -58,7 +57,7 @@ The tab contains Cascadeur on the right (70%). The left side splits evenly betwe
 
 ### Header controls
 
-- **Send** exports Blender objects and animation according to the current FBX settings. To send animation to an existing matching model, select the **Animation** import method in the Blender to Cascadeur section.
+- **Send** exports Blender objects and animation according to the current FBX settings. To send animation to an existing matching model, select the **Animation** import method in **Transfer Options**.
 - **Pull** imports an action onto the active matching armature. **Pull & Camera** also returns you to the previous workspace for camera review.
 - **Camera** returns without an explicit pull. In Auto Sync, leaving the tab can still trigger a transfer. Choose Manual first if you want to leave without importing.
 - **Settings** opens the sidebar. When Blender has focus, **N** toggles it and **Ctrl+Shift+F10** returns to the camera. When Cascadeur has focus, its own shortcuts apply.
@@ -68,13 +67,13 @@ The tab contains Cascadeur on the right (70%). The left side splits evenly betwe
 
 In **BlendCas**, choose **Show Desktop Editor** to free a window stuck at pane size. Move it to another monitor or resize it. Switching tabs hides the dock or preview and leaves the desktop editor alone. Restore a minimized editor if the preview pauses.
 
-Use **Import Scene** to bring in scene objects. **Import All Actions** processes the open Cascadeur scenes as takes for the selected rig. **Import All Scenes** brings in their objects. Save a copy before running a batch.
+In **Transfer Options**, use **Import Scene** to bring in objects. **Import All Actions** processes the open Cascadeur scenes as takes for the selected rig. **Import All Scenes** brings in their objects. Save a copy before running a batch.
 
 > **Timing** — FBX imports retain the Blender scene frame rate. The add-on adjusts incoming key times to preserve duration. Fractional keys can be expected when the rates differ.
 
 ## Choose a sync mode
 
-Window preview shows Cascadeur itself. To update the Blender rig, select its armature in Object Mode and open **Settings > Cascadeur Workspace > Sync**. Start with Manual.
+Window preview shows Cascadeur itself. To update the Blender rig, select its armature in Object Mode and open **BlendCas > Animation Sync**. Start with Manual.
 
 ### Manual
 

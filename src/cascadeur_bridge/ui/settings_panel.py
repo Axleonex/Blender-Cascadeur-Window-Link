@@ -1,10 +1,12 @@
 import bpy
+from .. import addon_info
 from .main_panel import PanelBasics
 
 
 class CBB_PT_csc_bridge_settings(PanelBasics, bpy.types.Panel):
     bl_idname = "CBB_PT_csc_bridge_settings"
     bl_label = "Settings"
+    bl_options = {"DEFAULT_CLOSED"}
     bl_parent_id = "CBB_PT_parent"
 
     def draw_header(self, context):
@@ -151,3 +153,17 @@ class CBB_PT_advanced_settings(PanelBasics, bpy.types.Panel):
             text="Save",
             icon="FAKE_USER_ON",
         )
+
+
+def transfer_options(layout, context):
+    p = context.scene.cbb_fbx_settings
+    layout.enabled = addon_info.operation_completed
+    layout.prop(p, "cbb_import_methods", text="Send")
+    layout.operator("cbb.export_blender_fbx", text="Send", icon="EXPORT")
+    layout.prop(p, "cbb_export_methods", text="Pull")
+    layout.operator("cbb.import_cascadeur_action", text="Import Action")
+    layout.operator("cbb.import_cascadeur_action", text="Pull & Camera").show_camera_after = True
+    layout.operator("cbb.import_cascadeur_fbx", text="Import Scene")
+    layout.separator()
+    layout.operator("cbb.import_cascadeur_action", text="Import All Actions").batch_export = True
+    layout.operator("cbb.import_cascadeur_fbx", text="Import All Scenes").batch_export = True

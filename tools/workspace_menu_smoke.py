@@ -49,6 +49,10 @@ with tempfile.TemporaryDirectory(prefix="cbb-menu-check-") as temporary:
             expected = label if label == "My Animation" else "BlendCas"
             assert prefs.csc_tab_name == addon.config_handling.get_panel_name() == expected
             assert all(cls.bl_category == expected for cls in addon.ui.classes)
+        for command, label in (("check_character", "Check Character"),
+                               ("send_character", "Send Character"), ("pull_take", "Pull Take")):
+            assert getattr(bpy.ops.cbb, command).get_rna_type().name == label
+        assert hasattr(bpy.types, "CBB_PT_object_character") == hasattr(bpy.types.SpaceView3D, "show_toolshelf_tabs")
         assert addon.bl_info["name"] == "Blender Cascadeur Window Link"
         assert addon.bl_info["location"].endswith(" > BlendCas")
         assert addon.bl_info["blender"] == (4, 0, 0)

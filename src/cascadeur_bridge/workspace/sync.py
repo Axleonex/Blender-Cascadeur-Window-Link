@@ -537,6 +537,16 @@ class CBB_MT_live_tools(bpy.types.Menu):
         from . import runtime, takes
         from ..operators import glb_transfer
         layout = self.layout
+        layout.operator("cbb.select_character")
+        layout.operator("cbb.check_character")
+        from . import character_transfer
+        check = character_transfer.active(context)
+        if check and check.problem:
+            layout.operator("cbb.send_character", text="Send for Cascadeur Only").one_way = True
+        else:
+            layout.operator("cbb.send_character")
+        layout.operator("cbb.pull_take")
+        layout.separator()
         modes = layout.column()
         modes.enabled = bool(runtime.SESSION and not (
             runtime.SESSION.sync.live and runtime.SESSION.sync.live.capture))
@@ -603,6 +613,25 @@ def before_frame_change(scene, *_):
             live.restore()
 
 
+class CBB_PT_object_character(bpy.types.Panel):
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "TOOLS"
+    bl_category = "Object"
+    bl_label = "BlendCas"
+    bl_options = {"DEFAULT_CLOSED"}
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == "OBJECT" and context.space_data.show_toolshelf_tabs
+
+    def draw(self, context):
+        self.layout.operator("cbb.send_character", icon="EXPORT")
+        self.layout.operator("cbb.pull_take", icon="IMPORT")
+
+
+_sections = ("workspace", "details", "sync", "takes", "options")
+
+
 def register():
     from . import takes, scene_sync
     from ..operators import glb_transfer
@@ -612,6 +641,12 @@ def register():
     bpy.utils.register_class(CBB_OT_live_control)
     bpy.utils.register_class(CBB_MT_live_tools)
     wm = bpy.types.WindowManager
+    if hasattr(bpy.types.SpaceView3D, "show_toolshelf_tabs"):
+        bpy.utils.register_class(CBB_PT_object_character)
+    for key in _sections:
+        setattr(wm, "cbb_show_" + key, bpy.props.BoolProperty(
+            name=key.title(), description="Show or hide these controls",
+            default=key == "workspace", options={"SKIP_SAVE"}))
     wm.cbb_bake_start = bpy.props.IntProperty(name="Start", default=0, min=0, max=1048574, options={"SKIP_SAVE"})
     wm.cbb_bake_end = bpy.props.IntProperty(name="End", default=30, min=0, max=1048574, options={"SKIP_SAVE"})
     wm.cbb_sync_mode = bpy.props.EnumProperty(
@@ -643,5 +678,9 @@ def unregister():
     glb_transfer.unregister()
     scene_sync.unregister()
     takes.unregister()
+    if hasattr(bpy.types.SpaceView3D, "show_toolshelf_tabs"):
+        bpy.utils.unregister_class(CBB_PT_object_character)
+    for key in _sections:
+        delattr(wm, "cbb_show_" + key)
     del wm.cbb_bake_start, wm.cbb_bake_end
     del wm.cbb_sync_mode, wm.cbb_timeline_source, wm.cbb_frame_offset

@@ -2,7 +2,7 @@
 
 Blender Cascadeur Window Link adds a **built-in Cascadeur workspace tab** to Blender and Bforartists on Windows. Choose **+ → Cascadeur** beside your workspace tabs to dock the separately installed Cascadeur editor. Your main workspace stays intact.
 
-**[Download the v2.4.2 installer](dist/Blender-Cascadeur-Window-Link-2.4.2.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Window-Link-Manual.pdf)
+**[Download the v2.5.0 installer](dist/Blender-Cascadeur-Window-Link-2.5.0.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Window-Link-Manual.pdf)
 
 ![Blender’s Cascadeur tab showing two stacked views of a character starting a backflip on the left and the docked Cascadeur editor and timeline on the right](docs/images/cascadeur-workspace.png)
 
@@ -10,7 +10,7 @@ Blender Cascadeur Window Link adds a **built-in Cascadeur workspace tab** to Ble
 
 ## Get started
 
-1. Install the [add-on ZIP](dist/Blender-Cascadeur-Window-Link-2.4.2.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
+1. Install the [add-on ZIP](dist/Blender-Cascadeur-Window-Link-2.5.0.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
 2. Open Cascadeur once and close it. Enable **Blender Cascadeur Window Link**, check **Cascadeur executable** and click **Install Connector**. Leave the optional commands folder blank for per-user Windows setup.
 3. Click **+ > Cascadeur** beside the workspace tabs. Press **N** in a Blender 3D Viewport and choose **BlendCas** for the sidebar controls. If Cascadeur was already running during installation, restart it once first.
 4. Follow the [first transfer walkthrough](docs/USER-MANUAL.md#bring-back-your-first-take) with a copy of your character. Save both projects independently.
@@ -24,6 +24,16 @@ Cascadeur and its timeline take up about 70% of the tab on the right. The two Bl
 In the Cascadeur tab header choose **Docked** to edit directly inside Blender, or **Desktop + Preview** to edit in a resizable desktop window and see the same scene live in Blender. The preview is read-only. Restore the desktop window if minimizing it pauses updates.
 
 If Cascadeur is stuck at the viewport size, click **Show Desktop Editor** in the **BlendCas** sidebar. This reuses your session. Send, Pull and sync stay connected in both modes. Use Live Sync to preview poses on the Blender rig.
+
+## Send a character and review a take
+
+After updating, run **Install Connector** again and restart Cascadeur. Use a copy of your project and an empty Cascadeur scene. Choose **Manual** in **BlendCas > Animation Sync**.
+
+1. In Object Mode, select the bound meshes and select their armature last. Open **Character > Details > Check Character** to inspect a temporary FBX locally. **Send Character** also runs this check.
+2. Click **Send Character** once. Only the selected rig and meshes are sent. Wait for the destination name, then animate in Cascadeur.
+3. Keep the original rig active. Click **Pull Take** to add a new action. After a second pull, use **Compare Takes** to switch between A and B. **Cancel** restores the action active before comparison.
+
+Direct return needs a verified scene and compatible joint transforms. If constraints, drivers or a changed skeleton block it, use **Import Scene** for a separate copy. **Send for Cascadeur Only** (**Send One Way** in a narrow sidebar) explicitly skips direct return. Detaching or reloading clears the pairing. **Transfer Options** contains the independent manual FBX, batch and GLB commands. The header **Send** and **Pull** use those manual settings.
 
 ## Animation exchange
 
@@ -53,11 +63,12 @@ See [capture and preview instructions](docs/USER-MANUAL.md#compare-record-and-ba
 
 - Windows is required for docking and sync. Install Cascadeur separately with FBX export available.
 - Workspace, FBX and sync checks passed on one build per Blender minor version from 4.0 through 4.5 and 5.0 through 5.3, plus Bforartists 5.2.0.
-- Windows testing verified a real Cascadeur editor in Bforartists 5.2.0, including docking, live preview, resizing and detach. Live Sync and animation-only Send and Pull passed in both window modes on Blender 5.2.2 and Bforartists 5.2.0 with Cascadeur 2026.2.2. See [test results](docs/VALIDATION.md) for the tested rig and limits.
+- Guided character transfer in 2.5.0 passed Blender FBX tests with a simulated connector. Live verification of the new pairing protocol is pending.
+- Earlier Windows testing verified a real Cascadeur editor in Bforartists 5.2.0, including docking, live preview, resizing and detach. Live Sync and animation-only Send and Pull passed in both window modes on Blender 5.2.2 and Bforartists 5.2.0 with Cascadeur 2026.2.2. See [test results](docs/VALIDATION.md) for the tested rig and limits.
 
 ## Build and test
 
-The installable package lives in [dist](dist). The [manifest](dist/Blender-Cascadeur-Window-Link-2.4.2.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
+The installable package lives in [dist](dist). The [manifest](dist/Blender-Cascadeur-Window-Link-2.5.0.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
 
 **[PowerShell]** Run from the repository root with Blender on your PATH.
 
@@ -66,10 +77,11 @@ python tools/build_release.py
 python -m unittest discover -s tests -p "test_*.py"
 blender --background --factory-startup --python-exit-code 1 --python tools/workspace_menu_smoke.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender_smoke.py
+blender --background --factory-startup --python-exit-code 1 --python tools/character_transfer_smoke.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender_sync_smoke.py
 blender --background --factory-startup --python-exit-code 1 --python tools/recording_smoke.py
 blender --background --factory-startup --python-exit-code 1 --python tools/scene_smoke.py
-blender --factory-startup --python-exit-code 1 --python tools/workspace_tab_smoke.py -- --window-modes
+blender --factory-startup --python-exit-code 1 --python tools/workspace_tab_smoke.py -- --window-modes --character-panel
 ```
 
 The [Windows tab check](tools/workspace_tab_smoke.py) runs in a separate factory-startup UI session and closes that test process. Some tests require Windows or the installed Cascadeur event modules.

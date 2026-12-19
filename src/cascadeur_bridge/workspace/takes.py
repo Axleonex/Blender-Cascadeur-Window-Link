@@ -239,8 +239,7 @@ def menu(layout, context):
 
 
 def draw(layout, context):
-    box = layout.box()
-    box.label(text="Compare Takes")
+    box = layout
     problem = _problem(context)
     if problem:
         box.label(text=problem)

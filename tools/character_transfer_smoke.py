@@ -92,6 +92,29 @@ def rejected(reason):
         raise AssertionError("Expected rejection: " + reason)
 
 
+# Model export must restore the user's pose even when the exporter fails.
+before_pose = ct.matrix_values(hips.matrix)
+def fail_export(*args, **kwargs):
+    assert rig.data.pose_position == "REST"
+    raise ValueError("test export failure")
+
+with patch.object(fbx, "export_fbx", fail_export), rejected("test export failure"):
+    inspect()
+assert rig.data.pose_position == "POSE" and ct.close(ct.matrix_values(hips.matrix), before_pose)
+unchanged()
+
+# A static object track is common on imported characters. Motion still blocks a pull.
+rig.keyframe_insert("location", index=0, frame=1)
+rig.keyframe_insert("location", index=0, frame=8)
+assert not ct.unsafe(rig, check.exported)
+rig.location.x = 0.1
+rig.keyframe_insert("location", index=0, frame=8)
+assert "object is animated" in ct.unsafe(rig, check.exported)
+rig.keyframe_delete("location", index=0, frame=8)
+rig.keyframe_delete("location", index=0, frame=1)
+rig.location.x = 0
+scene.frame_set(1)
+
 assert p.cbb_export_leaf_bones and p.cbb_import_ignore_leaf_bones and not p.cbb_export_use_selection
 assert bpy.ops.cbb.check_character() == {"FINISHED"}
 assert bpy.ops.cbb.send_character.poll() and not bpy.ops.cbb.pull_take.poll()

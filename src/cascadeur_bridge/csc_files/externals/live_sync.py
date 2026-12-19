@@ -43,7 +43,7 @@ def sample(scene, names, frame, resolved=None):
 
 # Cascadeur reloads Python command modules for each invocation. Its native
 # module persists. Tie a random token to this exact scene wrapper, never a filename.
-def _identity(scene, ids):
+def _identity(scene, ids, *, create=True):
     try:
         import csc
         if not isinstance(csc, type(time)):
@@ -54,6 +54,9 @@ def _identity(scene, ids):
     key = "_cascadeur_blender_link_scene"
     pair = store.get(key)
     if not pair or pair[0] is not scene or pair[2] != ids:
+        # A rejected Pull Take must not discard the original pairing.
+        if not create:
+            return None
         pair = store[key] = (scene, uuid.uuid4().hex, ids)
     return pair[1]
 

@@ -1,8 +1,8 @@
 # Blender Cascadeur Window Link
 
-**User manual · Version 2.5.2 · Windows**
+**User manual · Version 2.5.3 · Windows**
 
-[Installer ZIP](../dist/Blender-Cascadeur-Window-Link-2.5.2.zip) · [Print edition](Blender-Cascadeur-Window-Link-Manual.pdf) · [Project home](../README.md)
+[Installer ZIP](../dist/Blender-Cascadeur-Window-Link-2.5.3.zip) · [Print edition](Blender-Cascadeur-Window-Link-Manual.pdf) · [Project home](../README.md)
 
 [Installation](#install-blender-cascadeur-window-link) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Capture](#compare-record-and-bake-takes) · [Troubleshooting](#resolve-common-problems)
 
@@ -18,7 +18,7 @@ The workspace and transfer tests covered Blender **4.0 through 4.5**, **5.0 thro
 
 ### Set up both applications
 
-1. Download **Blender-Cascadeur-Window-Link-2.5.2.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
+1. Download **Blender-Cascadeur-Window-Link-2.5.3.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
 2. In Blender, open **Edit > Preferences > Add-ons**. Disable any previous version first. Choose **Install** in Blender 4.0 or 4.1, or **Install from Disk** in the menu on newer versions. Select the ZIP and enable the add-on.
 3. Expand the add-on preferences. Check **Cascadeur executable**. The default Windows location is `C:\Program Files\Cascadeur\cascadeur.exe`. Browse to the file if you use another installation.
 4. Open Cascadeur once and close it. Leave **Cascadeur commands folder** blank and click **Install Connector** in the add-on preferences. Windows setup installs for your account. Restart Cascadeur if it was open.
@@ -37,7 +37,7 @@ Use a project copy. After upgrading, run **Install Connector** again and restart
 ### Check and send
 
 1. In Object Mode, select the bound meshes and their armature last. Open **Character > Details > Check Character**. This checks a temporary FBX locally, including the joints that survived export.
-2. Open an empty scene in Cascadeur. Click **Send Character** once. It checks again and sends just the selected model. Wait for the scene name. If the reply times out, check Cascadeur before retrying.
+2. Open an empty scene in Cascadeur. Click **Send Character** once. It sends the selected model at rest and restores your pose. Wait for the scene name. If the reply times out, check Cascadeur before retrying.
 3. Animate a clear change in Cascadeur, such as raising one arm over 24 frames. Save the Cascadeur scene.
 
 ### Return and compare
@@ -47,7 +47,7 @@ Use a project copy. After upgrading, run **Install Connector** again and restart
 
 ### When direct return is unavailable
 
-If a weighted joint is missing, check **Only Deform Bones** and repeat the check. Constrained rigs, drivers and incompatible transforms can prevent direct return. **Send for Cascadeur Only** (**Send One Way** in a narrow sidebar) sends the model without pairing. **Import Scene** brings the result back separately.
+If you pulled from the wrong scene, switch back to the one you sent and retry. If a weighted joint is missing, check **Only Deform Bones** and repeat the check. Constrained rigs, drivers and incompatible transforms can prevent direct return. **Send for Cascadeur Only** (**Send One Way** in a narrow sidebar) sends the model without pairing. **Import Scene** brings the result back separately.
 
 > **Session limits** — Detaching or reopening clears the pairing. Use **Transfer Options** for existing projects, manual FBX transfers, batches and GLB. Header Send and Pull use the manual settings.
 

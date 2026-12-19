@@ -1,4 +1,4 @@
-# Blender Cascadeur Window Link 2.5.2
+# Blender Cascadeur Window Link 2.5.3
 
 A local GPL-3.0 fork of [Aron Nemeth's Cascadeur Bridge](https://github.com/arcsikex/cascadeur_bridge).
 
@@ -12,7 +12,7 @@ camera. The N sidebar stays closed by default to give Cascadeur more space.
 1. In Blender 4.0 or newer, disable the previous version if enabled.
 2. Open **Edit > Preferences > Add-ons**, choose **Install...** (Blender 4.0/4.1)
    or **Install from Disk** in its menu (newer versions), and select
-   `Blender-Cascadeur-Window-Link-2.5.2.zip`. Enable **Blender Cascadeur Window Link**.
+   `Blender-Cascadeur-Window-Link-2.5.3.zip`. Enable **Blender Cascadeur Window Link**.
 3. In its preferences, set the Cascadeur executable. The standard Windows path
    `C:\Program Files\Cascadeur\cascadeur.exe` is detected automatically.
 4. Start Cascadeur once, close it, then click **Install Connector** in preferences.
@@ -59,7 +59,7 @@ After updating, run **Install Connector** again and restart Cascadeur. Use a cop
 2. Click **Send Character** once. Only the selected rig and meshes are sent. Wait for the destination name, then animate in Cascadeur.
 3. Keep the original rig active. Click **Pull Take** to add a new action. After a second pull, use **Compare Takes** to switch between A and B. **Cancel** restores the action active before comparison.
 
-Direct return needs a verified scene and compatible joint transforms. If constraints, drivers or a changed skeleton block it, use **Import Scene** for a separate copy. **Send for Cascadeur Only** (**Send One Way** in a narrow sidebar) explicitly skips direct return. Detaching or reloading clears the pairing. **Transfer Options** contains the independent manual FBX, batch and GLB commands. The header **Send** and **Pull** use those manual settings.
+Direct return needs a verified scene and compatible joint transforms. If constraints, drivers or a changed skeleton block it, use **Import Scene** for a separate copy. **Send for Cascadeur Only** (**Send One Way** in a narrow sidebar) explicitly skips direct return. If you pulled from the wrong tab, switch back to the sent scene and retry. Detaching or reloading clears the pairing. **Transfer Options** contains the independent manual FBX, batch and GLB commands. The header **Send** and **Pull** use those manual settings.
 
 ## Choose where to edit
 

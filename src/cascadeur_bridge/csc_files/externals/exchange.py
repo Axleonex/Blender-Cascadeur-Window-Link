@@ -75,7 +75,7 @@ def _glb_model(message, exporting):
         raise RuntimeError("Cascadeur did not write a GLB model. Check export access or use FBX.")
 
 
-def _character(presenter, names):
+def _character(presenter, names, *, create=True):
     """Match the actual scene wrapper and unique native joint IDs across commands."""
     from .live_sync import targets, _identity
     if not presenter or not isinstance(names, list) or not names or not all(
@@ -83,11 +83,11 @@ def _character(presenter, names):
         raise ValueError("Missing character or scene. Send Character again.")
     domain = presenter.domain_scene()
     _, _, _, ids = targets(domain, set(names))
-    return {"session": _identity(domain, ids), "scene": presenter.name(), "joints": sorted(ids)}
+    return {"session": _identity(domain, ids, create=create), "scene": presenter.name(), "joints": sorted(ids)}
 
 
 def _verify(manager, request):
-    identity = _character(manager.current_scene(), request["joints"])
+    identity = _character(manager.current_scene(), request["joints"], create=False)
     if not request.get("session") or identity["session"] != request["session"]:
         raise ValueError("Cascadeur scene or joints changed. Return to the sent character.")
     return identity

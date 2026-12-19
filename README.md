@@ -2,7 +2,7 @@
 
 Blender Cascadeur Window Link adds a **built-in Cascadeur workspace tab** to Blender and Bforartists on Windows. Choose **+ → Cascadeur** beside your workspace tabs to dock the separately installed Cascadeur editor. Your main workspace stays intact.
 
-**[Download the v2.5.2 installer](https://raw.githubusercontent.com/Axleonex/Blender-Cascadeur-Window-Link/main/dist/Blender-Cascadeur-Window-Link-2.5.2.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Window-Link-Manual.pdf)
+**[Download the v2.5.3 installer](https://raw.githubusercontent.com/Axleonex/Blender-Cascadeur-Window-Link/main/dist/Blender-Cascadeur-Window-Link-2.5.3.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Window-Link-Manual.pdf)
 
 ![Blender’s Cascadeur tab showing two stacked views of a character starting a backflip on the left and the docked Cascadeur editor and timeline on the right](docs/images/cascadeur-workspace.png)
 
@@ -10,7 +10,7 @@ Blender Cascadeur Window Link adds a **built-in Cascadeur workspace tab** to Ble
 
 ## Get started
 
-1. Install the [add-on ZIP](https://raw.githubusercontent.com/Axleonex/Blender-Cascadeur-Window-Link/main/dist/Blender-Cascadeur-Window-Link-2.5.2.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
+1. Install the [add-on ZIP](https://raw.githubusercontent.com/Axleonex/Blender-Cascadeur-Window-Link/main/dist/Blender-Cascadeur-Window-Link-2.5.3.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
 2. Open Cascadeur once and close it. Enable **Blender Cascadeur Window Link**, check **Cascadeur executable** and click **Install Connector**. Leave the optional commands folder blank for per-user Windows setup.
 3. Click **+ > Cascadeur** beside the workspace tabs. Press **N** in a Blender 3D Viewport and choose **BlendCas** for the sidebar controls. If Cascadeur was already running during installation, restart it once first.
 4. Follow the [first transfer walkthrough](docs/USER-MANUAL.md#bring-back-your-first-take) with a copy of your character. Save both projects independently.
@@ -63,12 +63,12 @@ See [capture and preview instructions](docs/USER-MANUAL.md#compare-record-and-ba
 
 - Windows is required for docking and sync. Install Cascadeur separately with FBX export available.
 - Workspace, FBX and sync checks passed on one build per Blender minor version from 4.0 through 4.5 and 5.0 through 5.3, plus Bforartists 5.2.0.
-- Guided character transfer in 2.5.0 passed Blender FBX tests with a simulated connector. Live verification of the new pairing protocol is pending.
+- Guided pairing passed in Docked and Desktop + Preview with Cascadeur 2026.2.2, Blender 5.2.2 and Bforartists 5.2.0 with and without BoneCraft 9.2.19. After upgrading to 2.5.3, click **Install Connector** and restart Cascadeur. If you pull from the wrong tab, switch back to the sent scene and retry.
 - Earlier Windows testing verified a real Cascadeur editor in Bforartists 5.2.0, including docking, live preview, resizing and detach. Live Sync and animation-only Send and Pull passed in both window modes on Blender 5.2.2 and Bforartists 5.2.0 with Cascadeur 2026.2.2. See [test results](docs/VALIDATION.md) for the tested rig and limits.
 
 ## Build and test
 
-The installable package lives in [dist](dist). The [manifest](dist/Blender-Cascadeur-Window-Link-2.5.2.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
+The installable package lives in [dist](dist). The [manifest](dist/Blender-Cascadeur-Window-Link-2.5.3.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
 
 **[PowerShell]** Run from the repository root with Blender on your PATH.
 

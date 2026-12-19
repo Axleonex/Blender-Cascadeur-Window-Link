@@ -22,14 +22,29 @@ def skeleton(rig):
             for b in rig.data.bones}
 
 
-def difference(expected, actual):
+def same_rest(left, right, world):
+    if world is None:
+        return close(left, right)
+    # FBX armatures may store joint offsets in centimetres. Measure position
+    # drift in Blender world units while keeping the basis tolerance fixed.
+    for axis in range(3):
+        indices = (axis, axis + 4, axis + 8)
+        # Up to 0.00024 component drift measured on FBX helper joints.
+        if not sum((left[i] - right[i]) ** 2 for i in indices) <= 0.0004 ** 2:
+            return False
+    delta = [left[i] - right[i] for i in (3, 7, 11)]
+    drift = [sum(world[4 * row + i] * delta[i] for i in range(3)) for row in range(3)]
+    return sum(value * value for value in drift) <= EPSILON ** 2
+
+
+def difference(expected, actual, world=None):
     for name, (parent, rest) in expected.items():
         if name not in actual:
             return f"Missing joint {name}."
         other, matrix = actual[name]
         if parent != other:
             return f"{name} has a different parent."
-        if not close(rest, matrix):
+        if not same_rest(rest, matrix, world):
             return f"{name} has a different rest pose."
     extra = actual.keys() - expected.keys()
     return f"Unexpected joint {min(extra)}." if extra else ""
@@ -78,6 +93,23 @@ def selected(context):
     return rig, meshes
 
 
+def constant_channel(curve):
+    # Cascadeur bakes static object transforms on every frame, including scale.
+    points = curve.keyframe_points
+    if not points or curve.modifiers or curve.sampled_points:
+        return False
+    value = points[0].co.y
+    previous = None
+    for point in points:
+        if not isfinite(point.co.y) or point.co.y != value:
+            return False
+        if previous is not None and previous.interpolation == "BEZIER":
+            if previous.handle_right.y != value or point.handle_left.y != value:
+                return False
+        previous = point
+    return True
+
+
 def unsafe(rig, exported):
     data = rig.animation_data
     if rig.constraints or any(b.constraints for b in rig.pose.bones):
@@ -88,7 +120,7 @@ def unsafe(rig, exported):
         from ..operators.fbx_transfer import action_curves
         transforms = {"location", "scale", "rotation_quaternion", "rotation_euler", "rotation_axis_angle"}
         if any(not curve.mute and curve.data_path.removeprefix("delta_") in transforms
-               for curve in action_curves(data.action)):
+               and not constant_channel(curve) for curve in action_curves(data.action)):
             return "The rig object is animated. Use a joint for root motion."
     if data and (data.use_tweak_mode or any(not t.mute for t in data.nla_tracks)
                  or data.action_blend_type not in {"REPLACE", "COMBINE"} or data.action_influence != 1):
@@ -209,7 +241,16 @@ def inspect(context, path):
     from ..operators.fbx_transfer import export_fbx
     rig, meshes = selected(context)
     original = skeleton(rig)
-    export_fbx(path, character=True)
+    # An unweighted joint can get its bind orientation from the current pose
+    # in Cascadeur. Always send the model at rest, even on an animated frame.
+    pose = rig.data.pose_position
+    try:
+        rig.data.pose_position = "REST"
+        context.view_layer.update()
+        export_fbx(path, character=True)
+    finally:
+        rig.data.pose_position = pose
+        context.view_layer.update()
     with imported(path, False) as (objects, _):
         rigs = [obj for obj in objects if obj.type == 'ARMATURE']
         skins = [obj for obj in objects if obj.type == 'MESH']
@@ -228,7 +269,7 @@ def inspect(context, path):
             if missing:
                 raise ValueError(f"{obj.name} uses missing joint {missing}. Check Only Deform Bones.")
     expected = {k: v for k, v in original.items() if k in exported}
-    problem = difference(expected, exported) or unsafe(rig, exported)
+    problem = difference(expected, exported, world) or unsafe(rig, exported)
     if sum(parent is None for parent, _ in exported.values()) != 1:
         problem = "Direct return needs a single root joint."
     if not aligned:
@@ -248,8 +289,7 @@ def validate_channels(source, curves):
         if key in expected and curve.array_index in expected[key]:
             expected[key].remove(curve.array_index)
         elif key in ("location", "rotation_quaternion", "rotation_euler", "scale"):
-            values = [point.co.y for point in curve.keyframe_points]
-            if not values or not close(values, [values[0]] * len(values)):
+            if not constant_channel(curve):
                 raise ValueError("Moving armature object. Use a joint for root motion.")
             # Static FBX object transforms belong to the imported object, not the rig.
             curve.mute = True
@@ -272,7 +312,7 @@ def apply_return(context, check, path):
         if len(rigs) != 1 or not rigs[0].animation_data or not rigs[0].animation_data.action:
             raise ValueError("Expected one animated armature.")
         source = rigs[0]
-        issue = difference(check.exported, skeleton(source))
+        issue = difference(check.exported, skeleton(source), check.world)
         if issue:
             raise ValueError(issue)
         # Inspect the actual first returned sample, not the importer’s default pose.

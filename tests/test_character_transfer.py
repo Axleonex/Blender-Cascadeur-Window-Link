@@ -62,10 +62,41 @@ class CharacterTests(unittest.TestCase):
         context.selectable_objects.extend([SimpleNamespace(type="ARMATURE"), object()])
         self.assertIsNone(ct.single_selectable_rig(context))
 
+    def test_baked_object_keys_must_be_constant_between_samples(self):
+        first = SimpleNamespace(co=SimpleNamespace(y=1), interpolation="BEZIER",
+                                handle_right=SimpleNamespace(y=1))
+        last = SimpleNamespace(co=SimpleNamespace(y=1), interpolation="LINEAR",
+                               handle_left=SimpleNamespace(y=1))
+        curve = SimpleNamespace(keyframe_points=[first, last], modifiers=[], sampled_points=[])
+        self.assertTrue(ct.constant_channel(curve))
+        last.handle_left.y = 2
+        self.assertFalse(ct.constant_channel(curve))
+        last.handle_left.y = 1
+        for field in ("modifiers", "sampled_points"):
+            setattr(curve, field, [object()])
+            self.assertFalse(ct.constant_channel(curve))
+            setattr(curve, field, [])
+        last.co.y = float("nan")
+        self.assertFalse(ct.constant_channel(curve))
+
+    def test_rest_drift_with_scaled_fbx_armature(self):
+        rest = [float(i % 5 == 0) for i in range(16)]
+        world = rest.copy()
+        world[0] = world[5] = world[10] = 0.01
+        incoming = rest.copy()
+        incoming[3], incoming[1] = 0.00548, 0.000236
+        self.assertTrue(ct.same_rest(rest, incoming, world))
+        self.assertFalse(ct.same_rest(rest, incoming, None))
+        self.assertFalse(ct.same_rest(rest, incoming, rest))
+        for index, value in ((3, 0.011), (1, 0.001), (7, float("nan"))):
+            changed = incoming.copy()
+            changed[index] = value
+            self.assertFalse(ct.same_rest(rest, changed, world))
+
     def test_moving_object_channel(self):
         source = SimpleNamespace(pose=SimpleNamespace(bones=[]))
-        curve = SimpleNamespace(data_path="location", keyframe_points=[
-            SimpleNamespace(co=SimpleNamespace(y=v)) for v in (0, 1)])
+        curve = SimpleNamespace(data_path="location", modifiers=[], sampled_points=[], keyframe_points=[
+            SimpleNamespace(co=SimpleNamespace(y=v), interpolation="LINEAR") for v in (0, 1)])
         with self.assertRaisesRegex(ValueError, "Moving armature"):
             ct.validate_channels(source, [curve])
 
@@ -105,6 +136,8 @@ class ConnectorTests(unittest.TestCase):
         self.view.domain_scene.return_value = other
         with self.assertRaisesRegex(ValueError, "scene or joints"):
             self.cmd._verify(self.manager, self.expected)
+        self.view.domain_scene.return_value = self.domain
+        self.assertEqual(self.cmd._verify(self.manager, self.expected), self.expected)
 
     def test_joint_replaced(self):
         self.viewer.get_behaviours.return_value = [2]

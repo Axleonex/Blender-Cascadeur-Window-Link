@@ -1,5 +1,56 @@
 # Animation verification
 
+## Live character pairing in 2.5.3
+
+The [installer](../dist/Blender-Cascadeur-Window-Link-2.5.3.zip) passed 63 unit
+tests and six background checks on each of the 11 Windows builds listed below.
+The live checks used Cascadeur 2026.2.2, the updated per-user connector on
+port 48152 and a disposable copy of Backflip with 58 joints and three meshes.
+
+| Host | Docked | Desktop + Preview |
+| --- | --- | --- |
+| Blender 5.2.2 | Passed | Passed |
+| Bforartists 5.2.0 | Passed | Passed |
+| Bforartists 5.2.0 with BoneCraft 9.2.19 | Passed | Passed |
+
+All six runs passed the transfer, wrong-scene rejection and recovery checks.
+The largest position differences from the reference were 0.0551 mm in Docked
+and 0.0549 mm in Desktop + Preview (rounded up). Rotation differences were
+below 0.0024 degrees in both modes. These measurements compare two ways of
+importing Cascadeur's result. They do not measure source-to-FBX conversion loss
+or certify other rigs. BoneCraft was enabled for coexistence testing only.
+
+The [live test](../tools/PAIRING.md) imports the sample into the host, checks
+the character on frame 20, sends the model to an empty Cascadeur scene and
+sends a modified copy of the animation. Docked uses a 20 cm pelvis offset.
+Desktop + Preview uses 40 cm and adds an independent non-deforming control
+that must stay in Blender. Pull Take must create a new action on the same
+rig and preserve the previous action, 30 fps timing and frame range 0–123.
+
+The reference is a separate full FBX scene import from the same Cascadeur tab.
+The test compares world positions and rotations of the pelvis (the root),
+both hands and both feet on all 124 frames. It then switches to the source
+tab with identical joint names. The pull must fail without changing the action
+or take count. Switching back must allow a second pull without another send.
+Detaching must clear the pairing.
+
+On 2.5.2, static armature keys and centimetre-scale offsets could block the
+sample. Sending a posed model also changed two unweighted shoulder joints on
+return. The fix exports the model at rest and restores the pose even on failure.
+The bridge checks for actual object motion and for changes to the skeleton.
+A rejected pull no longer replaces the paired scene identity.
+
+During setup, a Bforartists animation send timed out with a test-only
+30-second limit after eight tabs had accumulated in the disposable session.
+The Bforartists repeat runs used a fresh Cascadeur process and the normal
+120-second timeout. These tests do not establish a maximum transfer time.
+
+Cascadeur occasionally missed command notifications during tab changes.
+The bridge retries a completed launcher only before the first connection,
+up to eight attempts within the transfer timeout. Check the active tab before
+manually repeating a timed-out send. The recovery test is automated. A
+first-time user's experience has not been evaluated.
+
 ## Character checks and sidebar performance in 2.5.2
 
 The packaged add-on passed 61 unit tests and six background checks on each of the
@@ -22,8 +73,7 @@ The mesh had 99,856 vertices, one weighted joint, three mask groups and an
 omitted display control with no matching group. A mesh with a matching group
 still requires weight inspection. Sidebar timings used 2,500 extra props and
 100 calls per trial with drawing stubbed out. They measure selection work only.
-These checks used local FBX files and simulated connector responses. Live
-Cascadeur pairing still needs verification.
+These checks used local FBX files and simulated connector responses.
 
 ## Add-on installation and upgrades in 2.5.1
 
@@ -54,16 +104,6 @@ background scripts passed on each of 11 Windows builds, for 66 checks total.
 - Two takes returned to the original rig. Across eight frames the largest absolute difference in any root or hip pose matrix entry was below 0.00000017. The fixture includes translation and rotation. This measures Blender FBX round trips, not Cascadeur accuracy.
 - The tests rejected changed scenes, duplicate joints, unsupported constraints and a changed active rig. A simulated history failure restored the original action and slot. Detach cleared the pairing. Tests exercised both the legacy success reply and the new scene and joint identity response.
 - On Blender 5.2.2 and Bforartists 5.2.0 the UI test drew ready and blocked states at 100% and 150% scale. It used a disposable Windows test window for Docked and Desktop + Preview. The sidebar measured 280 and 420 pixels in Blender and 220 and 330 in Bforartists.
-
-**Pending live verification.** The new pairing protocol has only been exercised
-with simulated Cascadeur responses. The 2.4.0 live results below are historical.
-Before publishing, reinstall the connector, restart Cascadeur and repeat the
-[guided workflow](USER-MANUAL.md#bring-back-your-first-take) with a disposable
-character in both window modes. Verify that a different scene with identical
-joint names is rejected. Repeat with the sample character and an independent
-control. Check the root, hips, hands and feet against a manual FBX reference.
-Repeat on Bforartists with BoneCraft enabled and test the recovery path with
-a first-time user. Use separate imports when direct return is unavailable.
 
 ## Live animation verification for 2.4.0
 

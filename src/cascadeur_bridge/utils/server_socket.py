@@ -41,7 +41,9 @@ class ServerSocket:
         """Cascadeur can miss a CLI notification while its window is changing."""
         self._launcher = launch()
         self._retry = launch
-        self._retries_left = 3
+        # Cascadeur 2026.2.2 can miss four successive notifications while
+        # switching tabs. Bound the retry window and stop on first connection.
+        self._retries_left = 7
         self._retry_at = time.monotonic() + 3
 
     def send_message(self, message):

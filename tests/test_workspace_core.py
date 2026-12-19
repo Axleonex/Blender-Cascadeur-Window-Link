@@ -50,7 +50,7 @@ class DispatchTests(unittest.TestCase):
             self.assertEqual(len(calls), 2 if missed else 1)
 
     def test_limit_notifications_and_never_duplicate_running_editor(self):
-        for code, expected in ((None, 1), (1, 1), (0, 4)):
+        for code, expected in ((None, 1), (1, 1), (0, 8)):
             server = protocol.ServerSocket(port=0, timeout=20)
             self.addCleanup(server.close)
             launch = Mock(return_value=Mock(poll=lambda: code))

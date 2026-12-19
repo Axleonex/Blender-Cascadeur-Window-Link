@@ -47,8 +47,8 @@ if sys.platform == "win32":
         with patch("subprocess.Popen") as run_command:
             handler.execute_csc_command("commands.cascadeur_bridge.temp_exporter")
             assert run_command.call_args.args[0][-1] == "cascadeur_bridge.temp_exporter"
-    assert addon.bl_info["doc_url"].endswith("/Cascadeur-Blender-Link/blob/main/docs/USER-MANUAL.md")
-    assert addon.bl_info["tracker_url"].endswith("/Cascadeur-Blender-Link/issues")
+    assert addon.bl_info["doc_url"].endswith("/Blender-Cascadeur-Window-Link/blob/main/docs/USER-MANUAL.md")
+    assert addon.bl_info["tracker_url"].endswith("/Blender-Cascadeur-Window-Link/issues")
 prefs.csc_commands_path = str(folder / "commands")
 with socket.socket() as port:
     port.bind(("127.0.0.1", 0))

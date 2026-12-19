@@ -143,7 +143,7 @@ def check(root, port, settings=None):
     if not all((folder / name).is_file() and (folder / name).read_bytes() == (SOURCE / name).read_bytes()
                for name in FILES) or (
             settings is not None and not registered(settings, Path(root))):
-        raise ValueError("Click Install Connector in Cascadeur Blender Link, then restart Cascadeur.")
+        raise ValueError("Click Install Connector in Blender Cascadeur Window Link, then restart Cascadeur.")
     config = configparser.ConfigParser(interpolation=None)
     try:
         config.read(folder / "settings.cfg", encoding="utf-8")

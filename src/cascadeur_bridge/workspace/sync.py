@@ -530,7 +530,7 @@ def controls(layout, context, live, menu=False):
 
 
 class CBB_MT_live_tools(bpy.types.Menu):
-    bl_label = "Cascadeur Link"
+    bl_label = "BlendCas"
     bl_idname = "CBB_MT_live_tools"
 
     def draw(self, context):

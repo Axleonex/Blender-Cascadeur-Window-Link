@@ -87,12 +87,12 @@ def set_config_parameter(
         config.write(configfile)
 
 
-DEFAULT_PANEL_NAME = "BC Link"
+DEFAULT_PANEL_NAME = "BlendCas"
 
 
 def panel_name(value):
     """Migrate shipped sidebar labels while keeping user-defined categories."""
-    if not value.strip() or value in {"CSC Bridge", "Cascadeur Blender Link"}:
+    if not value.strip() or value in {"CSC Bridge", "Cascadeur Blender Link", "BC Link"}:
         return DEFAULT_PANEL_NAME
     return value
 

@@ -11,7 +11,7 @@ _metadata = next(node.value for node in ast.parse((SOURCE / "__init__.py").read_
                  if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "bl_info"
                                                         for t in node.targets))
 VERSION = ".".join(map(str, ast.literal_eval(_metadata)["version"]))
-ARCHIVE = ROOT / "dist" / f"Cascadeur-Blender-Link-{VERSION}.zip"
+ARCHIVE = ROOT / "dist" / f"Blender-Cascadeur-Window-Link-{VERSION}.zip"
 
 
 def build():

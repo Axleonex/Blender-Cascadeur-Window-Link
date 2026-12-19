@@ -1,4 +1,4 @@
-# Cascadeur Blender Link 2.4.1
+# Blender Cascadeur Window Link 2.4.2
 
 A local GPL-3.0 fork of [Aron Nemeth's Cascadeur Bridge](https://github.com/arcsikex/cascadeur_bridge).
 
@@ -12,14 +12,14 @@ camera. The N sidebar stays closed by default to give Cascadeur more space.
 1. In Blender 4.0 or newer, disable the previous version if enabled.
 2. Open **Edit > Preferences > Add-ons**, choose **Install...** (Blender 4.0/4.1)
    or **Install from Disk** in its menu (newer versions), and select
-   `Cascadeur-Blender-Link-2.4.1.zip`. Enable **Cascadeur Blender Link**.
+   `Blender-Cascadeur-Window-Link-2.4.2.zip`. Enable **Blender Cascadeur Window Link**.
 3. In its preferences, set the Cascadeur executable. The standard Windows path
    `C:\Program Files\Cascadeur\cascadeur.exe` is detected automatically.
 4. Start Cascadeur once, close it, then click **Install Connector** in preferences.
    On Windows leave the commands folder blank for per-user setup.
 5. Click **+** beside Blender's workspace tabs, then click **Cascadeur** at the
    bottom of the regular menu. This immediately creates/reopens the workspace
-   and starts or attaches Cascadeur. **N > BC Link > Open Cascadeur Workspace**
+   and starts or attaches Cascadeur. **N > BlendCas > Open Cascadeur Workspace**
    provides the same action.
 
 The regular Blender workspace categories remain available. No Cascadeur submenu
@@ -41,19 +41,19 @@ On Windows, **Install Connector** adds `%LOCALAPPDATA%\CascadeurBlenderLink\pyth
 to Cascadeur's per-user `Python.Path`. It checks the command files and port,
 preserves existing paths and `ScriptsDir`, and stores backups under
 `%LOCALAPPDATA%\CascadeurBlenderLink`. A missing or outdated connector also
-shows the setup button under **+** and in **BC Link**. Restart Cascadeur if
+shows the setup button under **+** and in **BlendCas**. Restart Cascadeur if
 it was running during installation. Tested with Cascadeur 2026.2.2.
 
 If you already use custom scripts, **Cascadeur commands folder** can point to
 the active `python/commands` directory. This overrides per-user setup. Select
 **Commands > Reload scripts** in Cascadeur for this type of installation.
-To undo per-user setup, close Cascadeur and remove only the Cascadeur Blender Link entry from
+To undo per-user setup, close Cascadeur and remove the `CascadeurBlenderLink\python` entry from
 `Python.Path` in `%LOCALAPPDATA%\Nekki Limited\Cascadeur\settings.json`.
 The command package lives in the CascadeurBlenderLink folder under `python\cascadeur_bridge`.
 
 ## Choose where to edit
 
-Use the Cascadeur tab header or **N > BC Link** to change modes on Windows.
+Use the Cascadeur tab header or **N > BlendCas** to change modes on Windows.
 The add-on preferences also let you choose a mode before opening the tab.
 
 - **Docked** (default) puts the editable window in Blender. It follows the pane
@@ -124,7 +124,7 @@ can produce fractional key times; the original animation is not overwritten.
 Run **Install Connector** after upgrading and restart Cascadeur.
 Select the matching Blender armature in Object Mode. Attach the
 Cascadeur window and choose **Settings > Cascadeur Workspace > Sync**. The choice
-lasts for the current attachment. Use **N > BC Link** in other 3D views.
+lasts for the current attachment. Use **N > BlendCas** in other 3D views.
 
 | Mode | What happens |
 | --- | --- |
@@ -194,5 +194,5 @@ The original archive and the pre-workspace source backup remain in this project.
 - **Very small workspace:** enlarge the main viewport or collapse other editors.
   Cascadeur's own minimum interface size still applies.
 
-See the [Cascadeur Blender Link manual](https://github.com/Axleonex/Cascadeur-Blender-Link/blob/main/docs/USER-MANUAL.md) for setup and troubleshooting.
+See the [Blender Cascadeur Window Link manual](https://github.com/Axleonex/Blender-Cascadeur-Window-Link/blob/main/docs/USER-MANUAL.md) for setup and troubleshooting.
 The original project's documentation is preserved in `UPSTREAM_README.md`.

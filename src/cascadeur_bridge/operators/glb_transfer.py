@@ -107,7 +107,7 @@ class _GLBTransfer(OperatorBaseClass):
             try:
                 self._path.unlink(missing_ok=True)
             except OSError as exc:
-                print(f"Cascadeur Blender Link could not remove its temporary GLB: {exc}")
+                print(f"Blender Cascadeur Window Link could not remove its temporary GLB: {exc}")
             self._path = None
 
 

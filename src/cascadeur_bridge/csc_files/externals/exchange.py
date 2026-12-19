@@ -34,7 +34,7 @@ def _error(scene, client, exc):
             client.send_message({"error": str(exc)})
         except Exception:
             pass
-    scene.error("Cascadeur Blender Link: " + str(exc))
+    scene.error("Blender Cascadeur Window Link: " + str(exc))
 
 
 def _glb_model(message, exporting):

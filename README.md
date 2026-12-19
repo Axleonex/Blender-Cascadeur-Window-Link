@@ -1,8 +1,8 @@
-# Cascadeur Blender Link
+# Blender Cascadeur Window Link
 
-Cascadeur Blender Link adds a **built-in Cascadeur workspace tab** to Blender and Bforartists on Windows. Choose **+ → Cascadeur** beside your workspace tabs to dock the separately installed Cascadeur editor. Your main workspace stays intact.
+Blender Cascadeur Window Link adds a **built-in Cascadeur workspace tab** to Blender and Bforartists on Windows. Choose **+ → Cascadeur** beside your workspace tabs to dock the separately installed Cascadeur editor. Your main workspace stays intact.
 
-**[Download the v2.4.1 installer](dist/Cascadeur-Blender-Link-2.4.1.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Cascadeur-Blender-Link-Manual.pdf)
+**[Download the v2.4.2 installer](dist/Blender-Cascadeur-Window-Link-2.4.2.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Window-Link-Manual.pdf)
 
 ![Blender’s Cascadeur tab showing two stacked views of a character starting a backflip on the left and the docked Cascadeur editor and timeline on the right](docs/images/cascadeur-workspace.png)
 
@@ -10,9 +10,9 @@ Cascadeur Blender Link adds a **built-in Cascadeur workspace tab** to Blender an
 
 ## Get started
 
-1. Install the [add-on ZIP](dist/Cascadeur-Blender-Link-2.4.1.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
-2. Open Cascadeur once and close it. Enable **Cascadeur Blender Link**, check **Cascadeur executable** and click **Install Connector**. Leave the optional commands folder blank for per-user Windows setup.
-3. Click **+ > Cascadeur** beside the workspace tabs. Press **N** in a Blender 3D Viewport and choose **BC Link** for the sidebar controls. If Cascadeur was already running during installation, restart it once first.
+1. Install the [add-on ZIP](dist/Blender-Cascadeur-Window-Link-2.4.2.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
+2. Open Cascadeur once and close it. Enable **Blender Cascadeur Window Link**, check **Cascadeur executable** and click **Install Connector**. Leave the optional commands folder blank for per-user Windows setup.
+3. Click **+ > Cascadeur** beside the workspace tabs. Press **N** in a Blender 3D Viewport and choose **BlendCas** for the sidebar controls. If Cascadeur was already running during installation, restart it once first.
 4. Follow the [first transfer walkthrough](docs/USER-MANUAL.md#bring-back-your-first-take) with a copy of your character. Save both projects independently.
 
 ## Workspace layout
@@ -23,7 +23,7 @@ Cascadeur and its timeline take up about 70% of the tab on the right. The two Bl
 
 In the Cascadeur tab header choose **Docked** to edit directly inside Blender, or **Desktop + Preview** to edit in a resizable desktop window and see the same scene live in Blender. The preview is read-only. Restore the desktop window if minimizing it pauses updates.
 
-If Cascadeur is stuck at the viewport size, click **Show Desktop Editor** in the **BC Link** sidebar. This reuses your session. Send, Pull and sync stay connected in both modes. Use Live Sync to preview poses on the Blender rig.
+If Cascadeur is stuck at the viewport size, click **Show Desktop Editor** in the **BlendCas** sidebar. This reuses your session. Send, Pull and sync stay connected in both modes. Use Live Sync to preview poses on the Blender rig.
 
 ## Animation exchange
 
@@ -57,7 +57,7 @@ See [capture and preview instructions](docs/USER-MANUAL.md#compare-record-and-ba
 
 ## Build and test
 
-The installable package lives in [dist](dist). The [manifest](dist/Cascadeur-Blender-Link-2.4.1.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
+The installable package lives in [dist](dist). The [manifest](dist/Blender-Cascadeur-Window-Link-2.4.2.manifest.json) lists the ZIP and source hashes. Edit [src/cascadeur_bridge](src/cascadeur_bridge) and rebuild with Python 3.11 or newer.
 
 **[PowerShell]** Run from the repository root with Blender on your PATH.
 

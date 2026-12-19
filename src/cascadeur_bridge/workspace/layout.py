@@ -127,7 +127,7 @@ def schedule(window, workspace):
             pass
         except (ReferenceError, RuntimeError, AttributeError, ValueError) as exc:
             runtime.LAST_STATUS = "Layout paused. Reopen the Cascadeur tab. " + str(exc)
-            print("Cascadeur Blender Link:", runtime.LAST_STATUS)
+            print("Blender Cascadeur Window Link:", runtime.LAST_STATUS)
         _pending.pop(key, None)
 
     runtime.defer(advance, 0.04)

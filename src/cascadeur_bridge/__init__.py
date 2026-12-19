@@ -1,13 +1,13 @@
 bl_info = {
-    "name": "Cascadeur Blender Link",
+    "name": "Blender Cascadeur Window Link",
     "author": "Aron Nemeth; LapArt workspace integration",
-    "version": (2, 4, 1),
+    "version": (2, 4, 2),
     # FBX operator availability is checked through registered RNA at runtime.
     "blender": (4, 0, 0),
-    "location": "View3D > Sidebar > BC Link",
+    "location": "View3D > Sidebar > BlendCas",
     "description": "Edit in Cascadeur, preview poses and exchange animation with Blender or Bforartists.",
-    "doc_url": "https://github.com/Axleonex/Cascadeur-Blender-Link/blob/main/docs/USER-MANUAL.md",
-    "tracker_url": "https://github.com/Axleonex/Cascadeur-Blender-Link/issues",
+    "doc_url": "https://github.com/Axleonex/Blender-Cascadeur-Window-Link/blob/main/docs/USER-MANUAL.md",
+    "tracker_url": "https://github.com/Axleonex/Blender-Cascadeur-Window-Link/issues",
     "category": "Animation",
 }
 

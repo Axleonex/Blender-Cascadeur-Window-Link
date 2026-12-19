@@ -375,7 +375,7 @@ def draw_header(self, context):
     if not addon_info.operation_completed:
         row.operator("cbb.cancel_transfer", text="Cancel", icon="CANCEL")
     row.operator("cbb.return_camera", text="Camera", icon="CAMERA_DATA")
-    row.menu("CBB_MT_live_tools", text="Link")
+    row.menu("CBB_MT_live_tools", text="BlendCas")
     row.prop(context.space_data, "show_region_ui", text="Settings", icon="PREFERENCES", toggle=True)
     if sys.platform == "win32":
         row.prop(preferences(), "window_mode", expand=True)

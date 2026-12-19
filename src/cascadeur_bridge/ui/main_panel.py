@@ -71,10 +71,9 @@ def _character(layout, context):
             rig, meshes = character.selected(context)
         except ValueError as exc:
             _lines(box, context, str(exc), "INFO")
-            if context.mode == "OBJECT" and sum(
-                    o.type == "ARMATURE" for o in context.selectable_objects) == 1 and (
-                    not context.active_object or context.active_object.type != "ARMATURE"
-                    or not context.active_object.select_get()):
+            active = context.active_object
+            rig_selected = active and active.type == "ARMATURE" and active.select_get()
+            if context.mode == "OBJECT" and not rig_selected and character.single_selectable_rig(context):
                 box.operator("cbb.select_character")
             return
         _lines(box, context, f"{rig.name} · {len(meshes)} mesh" + ("es" if len(meshes) != 1 else ""))

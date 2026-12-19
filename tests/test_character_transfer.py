@@ -40,8 +40,27 @@ class CharacterTests(unittest.TestCase):
         self.assertFalse(ct.difference(self.tree, self.tree))
 
     def test_unused_groups_do_not_block(self):
-        self.assertIsNone(ct.lost_weight([("display", 0), ("mask", 1)], {"display"}))
-        self.assertEqual("display", ct.lost_weight([("display", 0.01)], {"display"}))
+        mesh = SimpleNamespace(vertex_groups=[SimpleNamespace(index=0, name="mask")])
+        # No vertex data is available. Unrelated groups must skip that scan.
+        self.assertIsNone(ct.lost_weight(mesh, {"display"}))
+        mesh.vertex_groups.append(SimpleNamespace(index=1, name="display"))
+        influence = SimpleNamespace(group=1, weight=0)
+        vertex = SimpleNamespace(groups=[SimpleNamespace(group=0, weight=1), influence])
+        mesh.data = SimpleNamespace(vertices=[vertex])
+        self.assertIsNone(ct.lost_weight(mesh, {"display"}))
+        influence.weight = 0.01
+        self.assertEqual("display", ct.lost_weight(mesh, {"display"}))
+
+    def test_select_rig_requires_exactly_one_candidate(self):
+        mesh = SimpleNamespace(type="MESH")
+        rig = SimpleNamespace(type="ARMATURE")
+        context = SimpleNamespace(selectable_objects=[mesh])
+        self.assertIsNone(ct.single_selectable_rig(context))
+        context.selectable_objects.append(rig)
+        self.assertIs(ct.single_selectable_rig(context), rig)
+        # The last object has no type. Finding a second rig must end the search.
+        context.selectable_objects.extend([SimpleNamespace(type="ARMATURE"), object()])
+        self.assertIsNone(ct.single_selectable_rig(context))
 
     def test_moving_object_channel(self):
         source = SimpleNamespace(pose=SimpleNamespace(bones=[]))

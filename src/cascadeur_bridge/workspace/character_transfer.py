@@ -40,14 +40,31 @@ def same_transfer_target(sent, returned):
     return bool(token and token == returned[0] and tree and tree == returned[1])
 
 
-def lost_weight(groups, omitted):
-    return next((name for name, weight in groups if weight > 0 and name in omitted), None)
+def lost_weight(mesh, omitted):
+    """Look at vertices only when a group could reference an omitted joint."""
+    candidates = {group.index: group.name for group in mesh.vertex_groups if group.name in omitted}
+    if not candidates:
+        return None
+    for vertex in mesh.data.vertices:
+        for influence in vertex.groups:
+            if influence.group in candidates and influence.weight > 0:
+                return candidates[influence.group]
+    return None
+
+
+def single_selectable_rig(context):
+    """Stop as soon as the selection would be ambiguous."""
+    rigs = (obj for obj in context.selectable_objects if obj.type == "ARMATURE")
+    first = next(rigs, None)
+    return first if next(rigs, None) is None else None
 
 
 def selected(context):
     rig = context.active_object
+    if context.mode != "OBJECT" or not rig or rig.type != "ARMATURE":
+        raise ValueError("Select the armature last in Object Mode.")
     objects = context.selected_objects
-    if not rig or rig.type != "ARMATURE" or rig not in objects or context.mode != "OBJECT":
+    if rig not in objects:
         raise ValueError("Select the armature last in Object Mode.")
     if not getattr(rig, "is_editable", rig.library is None) or not rig.data.bones:
         raise ValueError("Select an editable rig with bones.")
@@ -207,9 +224,7 @@ def inspect(context, path):
     omitted = original.keys() - exported.keys()
     if omitted:
         for obj in meshes:
-            names = {g.index: g.name for g in obj.vertex_groups}
-            missing = lost_weight(((names.get(g.group), g.weight)
-                                   for v in obj.data.vertices for g in v.groups), omitted)
+            missing = lost_weight(obj, omitted)
             if missing:
                 raise ValueError(f"{obj.name} uses missing joint {missing}. Check Only Deform Bones.")
     expected = {k: v for k, v in original.items() if k in exported}

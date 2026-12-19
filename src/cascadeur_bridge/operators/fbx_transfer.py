@@ -473,12 +473,12 @@ class CBB_OT_select_character(bpy.types.Operator):
         return context.mode == "OBJECT" and addon_info.operation_completed and not takes.active()
 
     def execute(self, context):
-        rigs = [obj for obj in context.selectable_objects if obj.type == "ARMATURE"]
-        if len(rigs) != 1 or context.mode != "OBJECT":
+        rig = character.single_selectable_rig(context)
+        if rig is None or context.mode != "OBJECT":
             self.report({"WARNING"}, "Select the desired armature last in Object Mode.")
             return {"CANCELLED"}
-        rigs[0].select_set(True)
-        context.view_layer.objects.active = rigs[0]
+        rig.select_set(True)
+        context.view_layer.objects.active = rig
         return {"FINISHED"}
 
 

@@ -1,5 +1,30 @@
 # Animation verification
 
+## Character checks and sidebar performance in 2.5.2
+
+The packaged add-on passed 61 unit tests and six background checks on each of the
+11 Windows builds listed below. Blender 5.2.2 and Bforartists 5.2.0 passed the
+workspace, window mode and character panel checks at 100% and 150% scale.
+Those two hosts and Blender 4.5.9 also passed all four installation scenarios
+in isolated profiles. These covered a fresh install, reinstall after removing
+2.4.2, upgrade from 2.5.1 and recovery from the 2.5.0 operator error.
+
+Local timings on Blender 5.2.2 compare the two ZIPs after one warm-up.
+Each row reports the median of five trials.
+
+| Operation | 2.5.1 | 2.5.2 |
+| --- | ---: | ---: |
+| Check Character including temporary FBX export and import | 834 ms | 621 ms |
+| Sidebar selection logic with just the rig selected | 0.471 ms | 0.016 ms |
+| Sidebar selection logic with a mesh selected and two rigs present | 0.531 ms | 0.501 ms |
+
+The mesh had 99,856 vertices, one weighted joint, three mask groups and an
+omitted display control with no matching group. A mesh with a matching group
+still requires weight inspection. Sidebar timings used 2,500 extra props and
+100 calls per trial with drawing stubbed out. They measure selection work only.
+These checks used local FBX files and simulated connector responses. Live
+Cascadeur pairing still needs verification.
+
 ## Add-on installation and upgrades in 2.5.1
 
 Bforartists 5.2.0 reproduced the missing `CBB_OT_select_character` error when

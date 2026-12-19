@@ -97,8 +97,8 @@ def create_workspace(context):
                 # Select the bridge tab for when Settings is explicitly opened.
                 for region in current_area.regions:
                     if region.type == "UI" and hasattr(region, "active_panel_category"):
-                        from ..utils.config_handling import get_panel_name
-                        region.active_panel_category = get_panel_name()
+                        from ..ui.main_panel import PanelBasics
+                        region.active_panel_category = PanelBasics.bl_category
         except (ReferenceError, AttributeError, RuntimeError):
             pass
         return None

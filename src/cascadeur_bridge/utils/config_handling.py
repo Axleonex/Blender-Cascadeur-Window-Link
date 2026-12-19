@@ -87,14 +87,19 @@ def set_config_parameter(
         config.write(configfile)
 
 
-def get_panel_name() -> str:
-    """
-    Get the N panel name from the config file. Defaults to Cascadeur Blender Link.
+DEFAULT_PANEL_NAME = "BC Link"
 
-    :return str: N panel name
-    """
-    name = get_config_parameter("Addon Settings", "panel_name", fallback="Cascadeur Blender Link")
-    return "Cascadeur Blender Link" if name == "CSC Bridge" else name
+
+def panel_name(value):
+    """Migrate shipped sidebar labels while keeping user-defined categories."""
+    if not value.strip() or value in {"CSC Bridge", "Cascadeur Blender Link"}:
+        return DEFAULT_PANEL_NAME
+    return value
+
+
+def get_panel_name() -> str:
+    name = get_config_parameter("Addon Settings", "panel_name", fallback=DEFAULT_PANEL_NAME)
+    return panel_name(name)
 
 
 def save_fbx_settings() -> None:

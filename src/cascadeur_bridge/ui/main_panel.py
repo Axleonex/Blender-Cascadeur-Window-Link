@@ -3,7 +3,7 @@ import sys
 import textwrap
 import time
 from ..utils.csc_handling import CascadeurHandler
-from ..utils.config_handling import get_panel_name
+from ..utils.config_handling import DEFAULT_PANEL_NAME, get_panel_name
 from .. import addon_info
 
 
@@ -33,7 +33,7 @@ class PanelBasics:
 
 class CBB_PT_parent_panel(PanelBasics, bpy.types.Panel):
     bl_idname = "CBB_PT_parent"
-    bl_label = "Cascadeur Blender Link"
+    bl_label = DEFAULT_PANEL_NAME
 
     def draw_header(self, context):
         self.layout.label(text="", icon="MODIFIER_DATA")

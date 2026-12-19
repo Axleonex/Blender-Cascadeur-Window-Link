@@ -1,10 +1,10 @@
 bl_info = {
     "name": "Cascadeur Blender Link",
     "author": "Aron Nemeth; LapArt workspace integration",
-    "version": (2, 4, 0),
+    "version": (2, 4, 1),
     # FBX operator availability is checked through registered RNA at runtime.
     "blender": (4, 0, 0),
-    "location": "View3D > Panels > Cascadeur Blender Link",
+    "location": "View3D > Sidebar > BC Link",
     "description": "Edit in Cascadeur, preview poses and exchange animation with Blender or Bforartists.",
     "doc_url": "https://github.com/Axleonex/Cascadeur-Blender-Link/blob/main/docs/USER-MANUAL.md",
     "tracker_url": "https://github.com/Axleonex/Cascadeur-Blender-Link/issues",
@@ -28,22 +28,19 @@ from .utils.csc_handling import get_default_csc_exe_path
 
 
 def update_all_tab_names(self, context) -> None:
-    try:
-        # Unregister everything
-        for c in reversed(ui.classes):
-            bpy.utils.unregister_class(c)
-    except:
-        pass
-
-    # Set panel name for base class
-    new_name = bpy.context.preferences.addons[__name__].preferences.csc_tab_name
-    ui.main_panel.PanelBasics.bl_category = new_name
-    # Save to file
+    new_name = config_handling.panel_name(self.csc_tab_name)
+    if new_name != self.csc_tab_name:
+        # Assigning the RNA property calls this callback again with the normalised label.
+        self.csc_tab_name = new_name
+        return
     config_handling.set_config_parameter("Addon Settings", "panel_name", new_name)
-
-    # Register everything
-    for c in ui.classes:
-        bpy.utils.register_class(c)
+    if ui.main_panel.PanelBasics.bl_category == new_name:
+        return
+    for cls in reversed(ui.classes):
+        bpy.utils.unregister_class(cls)
+    ui.main_panel.PanelBasics.bl_category = new_name
+    for cls in ui.classes:
+        bpy.utils.register_class(cls)
 
 
 class CBB_preferences(bpy.types.AddonPreferences):
@@ -112,7 +109,16 @@ classes = [CBB_preferences] + operators.classes + ui.classes
 
 def register():
     operators.addon_properties.register_props()
-    for cls in classes:
+    bpy.utils.register_class(CBB_preferences)
+    addon = bpy.context.preferences.addons.get(__name__)
+    category = config_handling.get_panel_name()
+    if addon and addon.preferences.is_property_set("csc_tab_name"):
+        prefs = addon.preferences
+        if config_handling.panel_name(prefs.csc_tab_name) != prefs.csc_tab_name:
+            prefs.property_unset("csc_tab_name")
+        category = prefs.csc_tab_name
+    ui.main_panel.PanelBasics.bl_category = category
+    for cls in operators.classes + ui.classes:
         bpy.utils.register_class(cls)
     from .workspace import runtime
     runtime.register()

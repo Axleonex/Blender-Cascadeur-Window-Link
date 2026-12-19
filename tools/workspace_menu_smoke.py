@@ -40,6 +40,15 @@ with tempfile.TemporaryDirectory(prefix="cbb-menu-check-") as temporary:
     for cycle in range(2):
         addon_utils.enable("cascadeur_bridge", default_set=True)
         assert "cascadeur_bridge" in bpy.context.preferences.addons
+        prefs = runtime.preferences()
+        assert prefs.csc_tab_name == "BC Link"
+        assert addon.ui.main_panel.CBB_PT_parent_panel.bl_label == "BC Link"
+        assert all(cls.bl_category == "BC Link" for cls in addon.ui.classes)
+        for label in ("My Animation", "CSC Bridge", "Cascadeur Blender Link"):
+            prefs.csc_tab_name = label
+            expected = label if label == "My Animation" else "BC Link"
+            assert prefs.csc_tab_name == addon.config_handling.get_panel_name() == expected
+            assert all(cls.bl_category == expected for cls in addon.ui.classes)
         assert addon.bl_info["blender"] == (4, 0, 0)
         assert ".".join(map(str, addon.bl_info["version"])) == release["VERSION"]
         assert not directory.exists(), "unchanged legacy submenu template remains"

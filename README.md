@@ -2,7 +2,7 @@
 
 Blender Cascadeur Window Link adds a **built-in Cascadeur workspace tab** to Blender and Bforartists on Windows. Choose **+ → Cascadeur** beside your workspace tabs to dock the separately installed Cascadeur editor. Your main workspace stays intact.
 
-**[Download the v2.5.0 installer](dist/Blender-Cascadeur-Window-Link-2.5.0.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Window-Link-Manual.pdf)
+**[Download the v2.5.0 installer](https://raw.githubusercontent.com/Axleonex/Blender-Cascadeur-Window-Link/main/dist/Blender-Cascadeur-Window-Link-2.5.0.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Blender-Cascadeur-Window-Link-Manual.pdf)
 
 ![Blender’s Cascadeur tab showing two stacked views of a character starting a backflip on the left and the docked Cascadeur editor and timeline on the right](docs/images/cascadeur-workspace.png)
 
@@ -10,7 +10,7 @@ Blender Cascadeur Window Link adds a **built-in Cascadeur workspace tab** to Ble
 
 ## Get started
 
-1. Install the [add-on ZIP](dist/Blender-Cascadeur-Window-Link-2.5.0.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
+1. Install the [add-on ZIP](https://raw.githubusercontent.com/Axleonex/Blender-Cascadeur-Window-Link/main/dist/Blender-Cascadeur-Window-Link-2.5.0.zip) through **Edit > Preferences > Add-ons**. Leave the ZIP intact. GitHub's **Code > Download ZIP** contains the whole development project.
 2. Open Cascadeur once and close it. Enable **Blender Cascadeur Window Link**, check **Cascadeur executable** and click **Install Connector**. Leave the optional commands folder blank for per-user Windows setup.
 3. Click **+ > Cascadeur** beside the workspace tabs. Press **N** in a Blender 3D Viewport and choose **BlendCas** for the sidebar controls. If Cascadeur was already running during installation, restart it once first.
 4. Follow the [first transfer walkthrough](docs/USER-MANUAL.md#bring-back-your-first-take) with a copy of your character. Save both projects independently.

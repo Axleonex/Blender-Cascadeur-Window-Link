@@ -89,11 +89,12 @@ def set_config_parameter(
 
 def get_panel_name() -> str:
     """
-    Get the N panel name from the config file. Defaults to CSC Bridge.
+    Get the N panel name from the config file. Defaults to Cascadeur Blender Link.
 
     :return str: N panel name
     """
-    return get_config_parameter("Addon Settings", "panel_name", fallback="CSC Bridge")
+    name = get_config_parameter("Addon Settings", "panel_name", fallback="Cascadeur Blender Link")
+    return "Cascadeur Blender Link" if name == "CSC Bridge" else name
 
 
 def save_fbx_settings() -> None:

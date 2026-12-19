@@ -17,7 +17,7 @@ class ConnectorTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name) / "Porter" / "python"
+        self.root = Path(tmp.name) / "CascadeurBlenderLink" / "python"
         self.settings = Path(tmp.name) / "settings.json"
         self.original = {"ScriptsDir": "custom", "Python": {"Path": ["other"], "Commands": ["commands"]}}
         self.settings.write_text(json.dumps(self.original))
@@ -52,6 +52,15 @@ class ConnectorTests(unittest.TestCase):
         self.assertFalse(self.install())
         with self.assertRaisesRegex(ValueError, "port"):
             connector.check(self.root, 50000, self.settings)
+
+    def test_rename_preserves_custom_paths_and_replaces_old_entry_once(self):
+        old = self.root.parent.parent / "BlenderCascadeurPorter" / "python"
+        self.original["Python"]["Path"] = ["first", str(old), "last", str(self.root)]
+        self.settings.write_text(json.dumps(self.original))
+        self.assertTrue(self.install())
+        config = json.loads(self.settings.read_bytes())
+        self.assertEqual(config["Python"]["Path"], ["first", self.root.as_posix(), "last"])
+        self.assertFalse(self.install())
 
     def test_malformed_settings_never_replaced(self):
         for raw in (b"{", b"[]", b'{"Python":{"Path":"other"}}'):

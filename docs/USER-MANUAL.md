@@ -1,14 +1,14 @@
-# Blender Cascadeur Porter
+# Cascadeur Blender Link
 
 **User manual · Version 2.1.4 · Windows**
 
-[Installer ZIP](../dist/cascadeur_bridge-workspace-2.1.4.zip) · [Print edition](Blender-Cascadeur-Porter-Manual.pdf) · [Project home](../README.md)
+[Installer ZIP](../dist/Cascadeur-Blender-Link-2.1.4.zip) · [Print edition](Cascadeur-Blender-Link-Manual.pdf) · [Project home](../README.md)
 
-[Installation](#install-the-bridge) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Troubleshooting](#resolve-common-problems)
+[Installation](#install-cascadeur-blender-link) · [First transfer](#bring-back-your-first-take) · [Workspace](#work-in-the-cascadeur-tab) · [Sync](#choose-a-sync-mode) · [Troubleshooting](#resolve-common-problems)
 
-## Install the bridge
+## Install Cascadeur Blender Link
 
-The project is called **Blender Cascadeur Porter**. Look for **Cascadeur Bridge for Blender** in Preferences and **CSC Bridge** in the viewport sidebar. These names match the installed add-on.
+Look for **Cascadeur Blender Link** in Preferences and the 3D Viewport sidebar. Press **N** in the viewport to open the sidebar.
 
 ### What you need
 
@@ -18,8 +18,8 @@ The workspace and transfer tests covered Blender **4.0 through 4.5**, **5.0 thro
 
 ### Set up both applications
 
-1. Download **cascadeur_bridge-workspace-2.1.4.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
-2. In Blender, open **Edit > Preferences > Add-ons**. Disable any older Cascadeur Bridge. Choose **Install** in Blender 4.0 or 4.1, or **Install from Disk** in the menu on newer versions. Select the ZIP and enable the add-on.
+1. Download **Cascadeur-Blender-Link-2.1.4.zip** from the project's dist folder. Leave it zipped. GitHub's green Code button downloads the entire repository, which Blender cannot install as this add-on.
+2. In Blender, open **Edit > Preferences > Add-ons**. Disable any previous version first. Choose **Install** in Blender 4.0 or 4.1, or **Install from Disk** in the menu on newer versions. Select the ZIP and enable the add-on.
 3. Expand the add-on preferences. Check **Cascadeur executable**. The default Windows location is `C:\Program Files\Cascadeur\cascadeur.exe`. Browse to the file if you use another installation.
 4. Open Cascadeur once and close it. Leave **Cascadeur commands folder** blank and click **Install Connector** in the add-on preferences. Windows setup installs for your account. Restart Cascadeur if it was open.
 5. Click **+** beside the workspace tabs and choose **Cascadeur**. If several windows are open, use **Attach Window** to select the intended scene window.
@@ -37,14 +37,14 @@ Try a short motion in a copy of your project. Start in **Manual** mode with a si
 ### Send the character
 
 1. In Blender Object Mode, select the mesh and its armature. Select the armature last so it is active. In **Settings > Blender Export Settings**, turn on **Selected Objects** to keep unrelated objects out of the FBX.
-2. Open a disposable scene in Cascadeur. In the **Blender > Cascadeur** section of the CSC Bridge sidebar, choose **Model** for the first transfer. Click **Send** once and wait for the character to appear.
+2. Open a disposable scene in Cascadeur. In the **Blender > Cascadeur** section of the Cascadeur Blender Link sidebar, choose **Model** for the first transfer. Click **Send** once and wait for the character to appear.
 3. Animate a clear change, such as a raised arm over 24 frames. Scrub in Cascadeur to confirm the movement. Save the Cascadeur scene.
 
 ### Apply an action in Blender
 
 4. In Blender, make the original armature active again. Under **Cascadeur > Blender**, choose **Export All Objects** for this single-character test. Check that **Blender Import Settings > Import Animation** is enabled.
-5. Click **Pull**. The bridge assigns the new action to the matching armature. To review through your scene camera instead, use **Pull & Camera**.
-6. Scrub through the motion. Open **Dope Sheet > Action Editor** to find the new take. Use the action selector to compare it with the previous take, which the bridge keeps saved.
+5. Click **Pull**. The add-on assigns the new action to the matching armature. To review through your scene camera instead, use **Pull & Camera**.
+6. Scrub through the motion. Open **Dope Sheet > Action Editor** to find the new take. Use the action selector to compare it with the previous take, which the add-on keeps saved.
 
 ### Keep only the intended take
 
@@ -66,11 +66,11 @@ The tab contains Cascadeur on the right (70%). The left side splits evenly betwe
 
 ### Manage windows and takes
 
-In **CSC Bridge**, choose **Show Desktop Editor** to free a window stuck at pane size. Move it to another monitor or resize it. Switching tabs hides the dock or preview and leaves the desktop editor alone. Restore a minimized editor if the preview pauses.
+In **Cascadeur Blender Link**, choose **Show Desktop Editor** to free a window stuck at pane size. Move it to another monitor or resize it. Switching tabs hides the dock or preview and leaves the desktop editor alone. Restore a minimized editor if the preview pauses.
 
 Use **Import Scene** to bring in scene objects. **Import All Actions** processes the open Cascadeur scenes as takes for the selected rig. **Import All Scenes** brings in their objects. Save a copy before running a batch.
 
-> **Timing** — FBX imports retain the Blender scene frame rate. The bridge adjusts incoming key times to preserve duration. Fractional keys can be expected when the rates differ.
+> **Timing** — FBX imports retain the Blender scene frame rate. The add-on adjusts incoming key times to preserve duration. Fractional keys can be expected when the rates differ.
 
 ## Choose a sync mode
 
@@ -100,7 +100,7 @@ Use Live Sync to check a pose against a camera angle. Use Pull before you render
 
 ## Resolve common problems
 
-Start with **Manual** mode and one character. Read the status in **CSC Bridge** after each attempt. A successful launch confirms only that the executable works.
+Start with **Manual** mode and one character. Read the status in **Cascadeur Blender Link** after each attempt. A successful launch confirms only that the executable works.
 
 ### The tab opens but the window is missing
 
@@ -108,7 +108,7 @@ Check the executable in add-on preferences. Open Cascadeur on the same Windows d
 
 ### Connector setup or transfer fails
 
-Choose **Install Connector** in preferences or the CSC Bridge sidebar. The installer verifies the files and port. On Windows it adds a search path under **%LOCALAPPDATA%\BlenderCascadeurPorter** and backs up changed files there.
+Choose **Install Connector** in preferences or the Cascadeur Blender Link sidebar. The installer verifies the files and port. On Windows it adds a search path under **%LOCALAPPDATA%\CascadeurBlenderLink** and backs up changed files there.
 
 Restart Cascadeur once. Check that a scene is open and FBX export is available. Only set a custom commands folder if Cascadeur already loads that python/commands directory. Then use **Commands > Reload scripts**.
 
@@ -120,8 +120,8 @@ Stop playback. Select the original armature in Object Mode. Check for duplicate 
 
 Switch to Manual to restore the pose. Check bone names, axes, constraints, frame offset and matching frame rates. Test a normal Pull. The 58-bone backflip sample passed at 30 fps. Check your rig separately.
 
-### Upgrade or remove the bridge
+### Upgrade or remove the add-on
 
 Save both projects and detach. Disable the old add-on, install the new ZIP and run **Install Connector** again. Removing the add-on leaves the connector in place. See the packaged README for removal steps.
 
-> **Support** — Report the host version, Cascadeur build, bridge version, sync mode and exact status message. Reproduce with a small test rig before sharing any project files.
+> **Support** — Report the host version, Cascadeur build, add-on version, sync mode and exact status message. Reproduce with a small test rig before sharing any project files.

@@ -450,7 +450,7 @@ class CBB_OT_save_fbx_settings(bpy.types.Operator):
     """Save fbx import and export settings for Cascadeur and Blender"""
 
     bl_idname = "cbb.save_fbx_settings"
-    bl_label = "Save Settings for CSC Bridge"
+    bl_label = "Save Cascadeur Blender Link Settings"
 
     def execute(self, context):
         try:
@@ -467,7 +467,7 @@ class CBB_OT_reset_fbx_settings(bpy.types.Operator):
     """Reset fbx import and export settings for Cascadeur and Blender"""
 
     bl_idname = "cbb.reset_fbx_settings"
-    bl_label = "Reset FBX Settings of CSC Bridge"
+    bl_label = "Reset Cascadeur Blender Link FBX Settings"
 
     def execute(self, context):
         try:

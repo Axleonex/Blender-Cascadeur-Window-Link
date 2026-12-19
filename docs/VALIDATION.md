@@ -24,7 +24,7 @@ through 5.3, plus Bforartists 5.2.0. Those tests use a simulated peer for sync.
 ## Reproduce with a disposable scene
 
 Use a Windows machine with the connector installed. Close other Cascadeur sessions.
-Make a copy of Cascadeur's Backflip_animation.casc sample named PorterBackflip.casc
+Make a copy of Cascadeur's Backflip_animation.casc sample named LinkBackflip.casc
 under `tests/artifacts/workspace-2.1.4`. Open only the copy, then write its
 Cascadeur process ID as ASCII digits to `pid.txt` beside it. Run the following
 from the repository with Blender on PATH. The test edits the copy in memory and

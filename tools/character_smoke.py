@@ -1,6 +1,6 @@
 """Windows opt-in real editor test. Requires a disposable copy of Backflip_animation.casc.
 
-Start only that copy as PorterBackflip.casc under tests/artifacts/workspace-VERSION.
+Start only that copy as LinkBackflip.casc under tests/artifacts/workspace-VERSION.
 Record the fresh Cascadeur PID in pid.txt there. Use a factory Blender UI process.
 The script changes the in-memory test animation. It never saves a Cascadeur file.
 """
@@ -42,7 +42,7 @@ native = runtime.NativeWindows()
 prefs = runtime.preferences()
 prefs.transfer_timeout = 35
 pid = int((art / "pid.txt").read_text())
-sample = art / ("PorterBackflip" + os.environ.get("CBB_SAMPLE_SUFFIX", "") + ".casc")
+sample = art / ("LinkBackflip" + os.environ.get("CBB_SAMPLE_SUFFIX", "") + ".casc")
 assert sample.resolve().parent == art.resolve()
 
 

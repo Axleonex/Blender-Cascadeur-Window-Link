@@ -17,7 +17,7 @@ def user_paths():
     local = os.environ.get("LOCALAPPDATA")
     if sys.platform == "win32" and local:
         base = Path(local)
-        return (base / "BlenderCascadeurPorter" / "python",
+        return (base / "CascadeurBlenderLink" / "python",
                 base / "Nekki Limited" / "Cascadeur" / "settings.json")
     return None, None
 
@@ -79,8 +79,22 @@ def install(root, port, settings=None):
         original = settings.read_bytes()
         config = json.loads(original)
         paths = _paths(config)
-        if not any(Path(p) == root for p in paths):
-            paths.append(root.as_posix())
+        # Preserve the search order when upgrading the pre-release Windows
+        # connector. A stale entry ahead of the new one loads the old commands.
+        previous = root.parent.parent / "BlenderCascadeurPorter" / "python"
+        updated = []
+        found = False
+        for path in paths:
+            if Path(path) in (root, previous):
+                if not found:
+                    updated.append(root.as_posix())
+                found = True
+            else:
+                updated.append(path)
+        if not found:
+            updated.append(root.as_posix())
+        if paths != updated:
+            paths[:] = updated
             changes[settings] = (json.dumps(config, indent=4, ensure_ascii=False) + "\n").encode()
             restart = True
 
@@ -96,7 +110,7 @@ def install(root, port, settings=None):
         raise RuntimeError("Cascadeur settings changed. Retry installation.")
     # Keep backups outside the command package so Cascadeur won't load them.
     if any(old is not None for old in pending.values()):
-        parent = root.parent if settings is not None else Path.home() / ".cascadeur-porter"
+        parent = root.parent if settings is not None else Path.home() / ".cascadeur-blender-link"
         parent.mkdir(parents=True, exist_ok=True)
         backup = Path(tempfile.mkdtemp(dir=parent, prefix="backup-"))
         for path, old in pending.items():
@@ -129,7 +143,7 @@ def check(root, port, settings=None):
     if not all((folder / name).is_file() and (folder / name).read_bytes() == (SOURCE / name).read_bytes()
                for name in FILES) or (
             settings is not None and not registered(settings, Path(root))):
-        raise ValueError("Click Install Connector in CSC Bridge, then restart Cascadeur.")
+        raise ValueError("Click Install Connector in Cascadeur Blender Link, then restart Cascadeur.")
     config = configparser.ConfigParser(interpolation=None)
     try:
         config.read(folder / "settings.cfg", encoding="utf-8")

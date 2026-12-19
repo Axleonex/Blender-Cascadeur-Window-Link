@@ -1,13 +1,13 @@
 bl_info = {
-    "name": "Cascadeur Bridge for Blender",
+    "name": "Cascadeur Blender Link",
     "author": "Aron Nemeth; LapArt workspace integration",
     "version": (2, 1, 4),
     # FBX operator availability is checked through registered RNA at runtime.
     "blender": (4, 0, 0),
-    "location": "View3D > Panels > CSC Bridge",
-    "description": "Helps you to integrate Cascadeur to your workflow with Blender.",
-    "doc_url": "https://github.com/Axleonex/Blender-Cascadeur-Porter/blob/main/docs/USER-MANUAL.md",
-    "tracker_url": "https://github.com/Axleonex/Blender-Cascadeur-Porter/issues",
+    "location": "View3D > Panels > Cascadeur Blender Link",
+    "description": "Edit in Cascadeur, preview poses and exchange animation with Blender or Bforartists.",
+    "doc_url": "https://github.com/Axleonex/Cascadeur-Blender-Link/blob/main/docs/USER-MANUAL.md",
+    "tracker_url": "https://github.com/Axleonex/Cascadeur-Blender-Link/issues",
     "category": "Animation",
 }
 

@@ -33,7 +33,7 @@ def _error(scene, client, exc):
             client.send_message({"error": str(exc)})
         except Exception:
             pass
-    scene.error("Cascadeur Bridge: " + str(exc))
+    scene.error("Cascadeur Blender Link: " + str(exc))
 
 
 def export_scenes(scene, batch=False):

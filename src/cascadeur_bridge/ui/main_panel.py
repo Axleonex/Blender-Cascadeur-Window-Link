@@ -33,7 +33,7 @@ class PanelBasics:
 
 class CBB_PT_parent_panel(PanelBasics, bpy.types.Panel):
     bl_idname = "CBB_PT_parent"
-    bl_label = "Cascadeur Bridge"
+    bl_label = "Cascadeur Blender Link"
 
     def draw_header(self, context):
         self.layout.label(text="", icon="MODIFIER_DATA")

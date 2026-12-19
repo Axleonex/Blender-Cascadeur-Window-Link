@@ -37,7 +37,7 @@ if sys.platform == "win32":
     from cascadeur_bridge.utils import connector
     user_settings = folder / "settings.json"
     user_settings.write_text('{"ScriptsDir":"","Python":{"Path":["other"]}}')
-    user_root = folder / "Porter" / "python"
+    user_root = folder / "CascadeurBlenderLink" / "python"
     with patch.object(connector, "user_paths", return_value=(user_root, user_settings)):
         assert bpy.ops.cbb.install_required_files() == {"FINISHED"}
         assert bpy.ops.cbb.install_required_files() == {"FINISHED"}
@@ -47,8 +47,8 @@ if sys.platform == "win32":
         with patch("subprocess.Popen") as run_command:
             handler.execute_csc_command("commands.cascadeur_bridge.temp_exporter")
             assert run_command.call_args.args[0][-1] == "cascadeur_bridge.temp_exporter"
-    assert addon.bl_info["doc_url"].endswith("/Blender-Cascadeur-Porter/blob/main/docs/USER-MANUAL.md")
-    assert addon.bl_info["tracker_url"].endswith("/Blender-Cascadeur-Porter/issues")
+    assert addon.bl_info["doc_url"].endswith("/Cascadeur-Blender-Link/blob/main/docs/USER-MANUAL.md")
+    assert addon.bl_info["tracker_url"].endswith("/Cascadeur-Blender-Link/issues")
 prefs.csc_commands_path = str(folder / "commands")
 with socket.socket() as port:
     port.bind(("127.0.0.1", 0))

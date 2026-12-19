@@ -16,7 +16,7 @@ class CBB_PT_csc_bridge_info(PanelBasics, bpy.types.Panel):
 
         from .. import bl_info
         box = layout.box()
-        box.label(text="Blender Cascadeur Porter")
+        box.label(text="Cascadeur Blender Link")
         column = box.column()
 
         row = column.row(align=True)

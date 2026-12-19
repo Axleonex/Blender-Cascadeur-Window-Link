@@ -1,8 +1,12 @@
 # Cascadeur Blender Link
 
-Open Cascadeur in its own Blender or Bforartists workspace. Send a rig, animate it in Cascadeur, then bring the take back to the original armature for camera review.
+Cascadeur Blender Link adds a **built-in Cascadeur workspace tab** to Blender and Bforartists on Windows. Choose **+ → Cascadeur** beside your workspace tabs to dock the separately installed Cascadeur editor. Your main workspace stays intact.
 
 **[Download the v2.1.4 installer](https://github.com/Axleonex/Cascadeur-Blender-Link/raw/refs/heads/main/dist/Cascadeur-Blender-Link-2.1.4.zip)** · [Read the user manual](docs/USER-MANUAL.md) · [Printable PDF](docs/Cascadeur-Blender-Link-Manual.pdf)
+
+![Blender’s Cascadeur tab showing two stacked views of a character starting a backflip on the left and the docked Cascadeur editor and timeline on the right](docs/images/cascadeur-workspace.png)
+
+*Live Sync preview in Blender 5.2.2 and Cascadeur 2026.2.2. Both Blender views show the same pose at frame 14 of Cascadeur’s Backflip sample. Choose **Pull** to save the take as a Blender action.*
 
 ## Get started
 
@@ -13,7 +17,7 @@ Open Cascadeur in its own Blender or Bforartists workspace. Send a rig, animate 
 
 ## Workspace layout
 
-Cascadeur occupies the right 70% of the tab. Check framing in the upper left camera view and foot contact in the lower left right-orthographic view. Files without a camera start with a front view. The Blender timeline and asset shelf stay out of the way on this tab. You can resize the panes after setup.
+Cascadeur and its timeline take up about 70% of the tab on the right. The two Blender views on the left split the height evenly. Use the upper view to check camera framing and the lower view to check foot contact from the side. Without a scene camera, the upper view starts in front orthographic view. Blender’s timeline and asset shelf are hidden on this tab. Drag the dividers to resize the panes.
 
 ## Choose where to edit
 
